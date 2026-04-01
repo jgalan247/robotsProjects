@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArduinoFlow - Visual Arduino Programming</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #1a1a2e; color: #e0e0e0; }
+
+  /* Palette */
+  #palette {
+    width: 210px;
+    background: #16213e;
+    padding: 12px;
+    border-right: 2px solid #0f3460;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  #palette h2 { font-size: 15px; color: #00bcd4; margin-bottom: 2px; text-align: center; }
+  #palette p { font-size: 11px; color: #888; text-align: center; margin-bottom: 4px; }
+  .palette-section { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-top: 8px; }
+  .palette-node {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: grab;
+    font-weight: 600;
+    font-size: 11px;
+    text-align: center;
+    user-select: none;
+    border: 2px solid transparent;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .palette-node:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+  .palette-node:active { cursor: grabbing; }
+
+  /* Node colours */
+  .palette-node.setup      { background: #1565C0; border-color: #42A5F5; }
+  .palette-node.loop       { background: #1565C0; border-color: #42A5F5; }
+  .palette-node.variable   { background: #0a8754; border-color: #0ead69; }
+  .palette-node.pinmode    { background: #E65100; border-color: #FF9800; }
+  .palette-node.digwrite   { background: #BF360C; border-color: #FF5722; }
+  .palette-node.digread    { background: #D84315; border-color: #FF7043; }
+  .palette-node.anaread    { background: #6A1B9A; border-color: #AB47BC; }
+  .palette-node.anawrite   { background: #7B1FA2; border-color: #CE93D8; }
+  .palette-node.serialprint{ background: #00695C; border-color: #26A69A; }
+  .palette-node.serialread { background: #00796B; border-color: #4DB6AC; }
+  .palette-node.delay      { background: #455A64; border-color: #90A4AE; }
+  .palette-node.millis     { background: #546E7A; border-color: #B0BEC5; }
+  .palette-node.ifthen     { background: #c4a000; border-color: #e6c619; color: #1a1a2e; }
+  .palette-node.forloop    { background: #6a0dad; border-color: #9b59b6; }
+  .palette-node.whileloop  { background: #7B1FA2; border-color: #BA68C8; }
+  .palette-node.function   { background: #e94560; border-color: #ff6b81; }
+  .palette-node.servo      { background: #F9A825; border-color: #FDD835; color: #1a1a2e; }
+  .palette-node.tone       { background: #AD1457; border-color: #EC407A; }
+  .palette-node.map        { background: #00838F; border-color: #00BCD4; }
+  .palette-node.constrain  { background: #00838F; border-color: #4DD0E1; }
+  .palette-node.comment    { background: #37474F; border-color: #78909C; }
+  .palette-node.dht        { background: #2E7D32; border-color: #66BB6A; }
+  .palette-node.bmp280     { background: #1565C0; border-color: #42A5F5; }
+  .palette-node.ultrasonic { background: #00838F; border-color: #26C6DA; }
+  .palette-node.soilmoist  { background: #5D4037; border-color: #8D6E63; }
+  .palette-node.oled       { background: #283593; border-color: #5C6BC0; }
+  .palette-node.lora       { background: #6A1B9A; border-color: #AB47BC; }
+  .palette-node.neopixel   { background: #C62828; border-color: #EF5350; }
+  .palette-node.relay      { background: #E65100; border-color: #FF9800; }
+  .palette-node.motordriver{ background: #BF360C; border-color: #FF7043; }
+
+  /* Board selector */
+  #board-selector {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 6px; padding: 6px 0;
+    border-bottom: 1px solid #0f3460;
+  }
+  #board-selector label { font-size: 11px; color: #aaa; }
+  #board-selector select {
+    flex: 1; padding: 4px; border-radius: 4px;
+    background: #12122a; color: #e0e0e0; border: 1px solid #333;
+    font-size: 11px;
+  }
+
+  /* Canvas */
+  #canvas-container {
+    flex: 1; position: relative; overflow: hidden;
+    background: #1a1a2e;
+    background-image: radial-gradient(circle, #2a2a4a 1px, transparent 1px);
+    background-size: 25px 25px;
+  }
+  #canvas { width: 100%; height: 100%; position: relative; }
+  #wires-svg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+  #wires-svg path { pointer-events: stroke; cursor: pointer; }
+  #wires-svg path:hover { stroke-width: 4; }
+
+  /* Canvas nodes */
+  .canvas-node {
+    position: absolute; min-width: 180px; border-radius: 10px;
+    padding: 0; cursor: move; z-index: 2;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    user-select: none; transition: box-shadow 0.15s;
+  }
+  .canvas-node:hover { box-shadow: 0 6px 25px rgba(0,0,0,0.5); }
+  .canvas-node.selected { outline: 2px solid #fff; outline-offset: 2px; }
+  .canvas-node .node-header {
+    padding: 8px 12px; border-radius: 10px 10px 0 0;
+    font-weight: 700; font-size: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .canvas-node .node-body {
+    padding: 10px 12px; background: #1e1e3a;
+    border-radius: 0 0 10px 10px; font-size: 12px;
+  }
+  .canvas-node .node-body label { display: block; margin-bottom: 3px; color: #aaa; font-size: 11px; }
+  .canvas-node .node-body input,
+  .canvas-node .node-body select,
+  .canvas-node .node-body textarea {
+    width: 100%; padding: 5px 8px; border: 1px solid #333;
+    border-radius: 4px; background: #12122a; color: #e0e0e0;
+    font-size: 12px; margin-bottom: 6px; font-family: inherit;
+  }
+  .canvas-node .node-body textarea { resize: vertical; min-height: 28px; font-style: italic; color: #8899aa; background: #0d1525; font-size: 11px; }
+  .canvas-node .node-body input:focus,
+  .canvas-node .node-body select:focus,
+  .canvas-node .node-body textarea:focus { outline: none; border-color: #00bcd4; }
+
+  .node-delete { cursor: pointer; opacity: 0.6; font-size: 14px; margin-left: auto; }
+  .node-delete:hover { opacity: 1; }
+  .node-toggle { cursor: pointer; opacity: 0.6; font-size: 13px; transition: transform 0.2s; }
+  .node-toggle:hover { opacity: 1; }
+  .node-toggle.collapsed { transform: rotate(-90deg); }
+  .canvas-node.collapsed .node-fields { display: none; }
+  .canvas-node.collapsed .node-body { padding: 6px 12px; }
+
+  /* Header colours */
+  .canvas-node.setup       .node-header { background: #1565C0; }
+  .canvas-node.loop        .node-header { background: #1565C0; }
+  .canvas-node.variable    .node-header { background: #0a8754; }
+  .canvas-node.pinmode     .node-header { background: #E65100; }
+  .canvas-node.digwrite    .node-header { background: #BF360C; }
+  .canvas-node.digread     .node-header { background: #D84315; }
+  .canvas-node.anaread     .node-header { background: #6A1B9A; }
+  .canvas-node.anawrite    .node-header { background: #7B1FA2; }
+  .canvas-node.serialprint .node-header { background: #00695C; }
+  .canvas-node.serialread  .node-header { background: #00796B; }
+  .canvas-node.delay       .node-header { background: #455A64; }
+  .canvas-node.millis      .node-header { background: #546E7A; }
+  .canvas-node.ifthen      .node-header { background: #c4a000; color: #1a1a2e; }
+  .canvas-node.forloop     .node-header { background: #6a0dad; }
+  .canvas-node.whileloop   .node-header { background: #7B1FA2; }
+  .canvas-node.function    .node-header { background: #e94560; }
+  .canvas-node.servo       .node-header { background: #F9A825; color: #1a1a2e; }
+  .canvas-node.tone        .node-header { background: #AD1457; }
+  .canvas-node.map         .node-header { background: #00838F; }
+  .canvas-node.constrain   .node-header { background: #00838F; }
+  .canvas-node.comment     .node-header { background: #37474F; }
+  .canvas-node.dht         .node-header { background: #2E7D32; }
+  .canvas-node.bmp280      .node-header { background: #1565C0; }
+  .canvas-node.ultrasonic  .node-header { background: #00838F; }
+  .canvas-node.soilmoist   .node-header { background: #5D4037; }
+  .canvas-node.oled        .node-header { background: #283593; }
+  .canvas-node.lora        .node-header { background: #6A1B9A; }
+  .canvas-node.neopixel    .node-header { background: #C62828; }
+  .canvas-node.relay       .node-header { background: #E65100; color: #1a1a2e; }
+  .canvas-node.motordriver .node-header { background: #BF360C; }
+
+  /* Ports */
+  .port {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #555; border: 2px solid #888;
+    position: absolute; cursor: crosshair; z-index: 3;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .port:hover { background: #00bcd4; transform: scale(1.3); }
+  .port.input { left: -7px; }
+  .port.output { right: -7px; }
+  .port-label {
+    position: absolute; font-size: 9px; color: #888;
+    pointer-events: none; white-space: nowrap;
+  }
+  .port-label.output-label { right: 12px; }
+
+  /* Code panel */
+  #code-panel {
+    width: 320px; background: #16213e;
+    border-left: 2px solid #0f3460;
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  #code-panel h2 { font-size: 15px; color: #00bcd4; padding: 12px; text-align: center; }
+  #code-output {
+    flex: 1; padding: 15px; overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 12px; line-height: 1.6; white-space: pre-wrap;
+    color: #a8e6cf; background: #0d1b2a;
+    margin: 10px; border-radius: 8px;
+  }
+  #btn-bar { padding: 10px; display: flex; gap: 8px; }
+  #btn-bar button {
+    flex: 1; padding: 8px; border: none; border-radius: 6px;
+    cursor: pointer; font-weight: 600; font-size: 12px;
+    transition: background 0.15s;
+  }
+  #btn-generate { background: #00695C; color: #fff; }
+  #btn-generate:hover { background: #00897B; }
+  #btn-copy { background: #1565C0; color: #fff; }
+  #btn-copy:hover { background: #1976D2; }
+  #btn-clear { background: #e94560; color: #fff; }
+  #btn-clear:hover { background: #ff6b81; }
+
+  #temp-wire { stroke: #00bcd4; stroke-width: 2; stroke-dasharray: 8 4; fill: none; }
+
+  /* Board diagram */
+  #board-diagram {
+    position: absolute; bottom: 15px; right: 15px; z-index: 5;
+    opacity: 0.9; transition: opacity 0.2s;
+  }
+  #board-diagram:hover { opacity: 1; }
+  #board-diagram svg { display: block; }
+  #board-toggle {
+    position: absolute; top: -24px; right: 0;
+    background: #0f3460; color: #aaa; border: 1px solid #1a4a7a;
+    border-radius: 4px 4px 0 0; padding: 2px 10px;
+    font-size: 10px; cursor: pointer;
+  }
+  #board-toggle:hover { color: #fff; }
+  .board-pin-used { filter: drop-shadow(0 0 3px currentColor); }
+  @keyframes pinPulse { 0%,100%{ opacity:1; } 50%{ opacity:0.5; } }
+  .board-pin-used circle { animation: pinPulse 2s infinite; }
+
+  /* Board legend */
+  #board-legend {
+    display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0;
+    font-size: 9px; color: #aaa; justify-content: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 3px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Tutorial panel */
+  #tutorial-tab {
+    position: absolute; top: 10px; left: 10px; z-index: 8;
+    background: #00bcd4; color: #1a1a2e; border: none; border-radius: 6px;
+    padding: 8px 14px; font-weight: 700; font-size: 12px; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  #tutorial-tab:hover { background: #26c6da; }
+  #tutorial-panel {
+    display: none; position: absolute; top: 0; left: 0;
+    width: 340px; height: 100%; z-index: 9;
+    background: #16213e; border-right: 2px solid #0f3460;
+    flex-direction: column; overflow: hidden;
+  }
+  #tutorial-panel.open { display: flex; }
+  #tutorial-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 15px; border-bottom: 1px solid #0f3460;
+  }
+  #tutorial-header h3 { color: #00bcd4; font-size: 15px; }
+  #tutorial-close { cursor: pointer; color: #888; font-size: 18px; }
+  #tutorial-close:hover { color: #fff; }
+  #tutorial-nav {
+    display: flex; gap: 6px; padding: 10px 15px; justify-content: center;
+    flex-wrap: wrap;
+  }
+  .step-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #333; cursor: pointer; transition: background 0.2s;
+  }
+  .step-dot.active { background: #00bcd4; }
+  .step-dot:hover { background: #0097a7; }
+  #tutorial-content {
+    flex: 1; overflow-y: auto; padding: 15px;
+    font-size: 13px; line-height: 1.7; color: #ccc;
+  }
+  #tutorial-content h4 { color: #00bcd4; margin-bottom: 8px; font-size: 14px; }
+  #tutorial-content p { margin-bottom: 10px; }
+  #tutorial-content ol, #tutorial-content ul { padding-left: 20px; margin-bottom: 10px; }
+  #tutorial-content li { margin-bottom: 5px; }
+  #tutorial-content code {
+    background: #0d1b2a; padding: 1px 5px; border-radius: 3px;
+    font-family: 'Courier New', monospace; color: #a8e6cf; font-size: 12px;
+  }
+  #tutorial-content .tip {
+    background: #0d2b3e; border-left: 3px solid #00bcd4;
+    padding: 8px 10px; margin: 10px 0; border-radius: 0 4px 4px 0;
+    font-size: 12px;
+  }
+  #tutorial-content .pin-table {
+    width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11px;
+  }
+  #tutorial-content .pin-table th {
+    background: #0d1b2a; padding: 4px 6px; text-align: left; color: #00bcd4;
+  }
+  #tutorial-content .pin-table td { padding: 3px 6px; border-bottom: 1px solid #1a2a4a; }
+  #tutorial-buttons {
+    display: flex; gap: 8px; padding: 10px 15px;
+    border-top: 1px solid #0f3460;
+  }
+  #tutorial-buttons button {
+    flex: 1; padding: 8px; border: none; border-radius: 6px;
+    cursor: pointer; font-weight: 600; font-size: 12px;
+    background: #0f3460; color: #ccc;
+  }
+  #tutorial-buttons button:hover { background: #1a4a7a; color: #fff; }
+  #tutorial-buttons button:disabled { opacity: 0.3; cursor: default; }
+
+  /* Var helper */
+  .var-helper { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; align-items: center; }
+  .var-btn {
+    padding: 2px 8px; border-radius: 4px; border: 1px solid #0ead69;
+    background: #0a8754; color: #fff; font-size: 11px; cursor: pointer;
+    font-family: 'Courier New', monospace;
+  }
+  .var-btn:hover { background: #0ead69; }
+  .var-helper-empty { font-size: 10px; color: #e94560; font-style: italic; }
+  .op-tip {
+    position: relative; display: inline-block; margin-left: auto;
+    font-size: 11px; color: #64B5F6; cursor: help;
+    border-bottom: 1px dashed #64B5F6;
+  }
+  .op-tip .op-tip-content {
+    display: none; position: absolute; bottom: 100%; right: 0;
+    background: #0d1b2a; border: 1px solid #0f3460; border-radius: 6px;
+    padding: 8px 10px; width: 200px; z-index: 10;
+    font-size: 11px; color: #ccc; line-height: 1.5;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .op-tip:hover .op-tip-content { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Palette -->
+<div id="palette">
+  <h2>ArduinoFlow</h2>
+  <p>Visual Arduino Programming</p>
+
+  <div id="board-selector">
+    <label>Board:</label>
+    <select id="board-select">
+      <option value="uno">Arduino Uno</option>
+      <option value="nano">Arduino Nano</option>
+      <option value="mega">Arduino Mega</option>
+      <option value="esp32">ESP32</option>
+    </select>
+  </div>
+
+  <div class="palette-section">Structure</div>
+  <div class="palette-node setup" draggable="true" data-type="setup">setup()</div>
+  <div class="palette-node loop" draggable="true" data-type="loop">loop()</div>
+
+  <div class="palette-section">Variables</div>
+  <div class="palette-node variable" draggable="true" data-type="variable">Variable</div>
+
+  <div class="palette-section">Digital I/O</div>
+  <div class="palette-node pinmode" draggable="true" data-type="pinmode">pinMode</div>
+  <div class="palette-node digwrite" draggable="true" data-type="digwrite">digitalWrite</div>
+  <div class="palette-node digread" draggable="true" data-type="digread">digitalRead</div>
+
+  <div class="palette-section">Analog I/O</div>
+  <div class="palette-node anaread" draggable="true" data-type="anaread">analogRead</div>
+  <div class="palette-node anawrite" draggable="true" data-type="anawrite">analogWrite</div>
+
+  <div class="palette-section">Serial</div>
+  <div class="palette-node serialprint" draggable="true" data-type="serialprint">Serial.print</div>
+  <div class="palette-node serialread" draggable="true" data-type="serialread">Serial.read</div>
+
+  <div class="palette-section">Timing</div>
+  <div class="palette-node delay" draggable="true" data-type="delay">delay</div>
+  <div class="palette-node millis" draggable="true" data-type="millis">millis()</div>
+
+  <div class="palette-section">Control Flow</div>
+  <div class="palette-node ifthen" draggable="true" data-type="ifthen">if / else</div>
+  <div class="palette-node forloop" draggable="true" data-type="forloop">for loop</div>
+  <div class="palette-node whileloop" draggable="true" data-type="whileloop">while loop</div>
+
+  <div class="palette-section">Components</div>
+  <div class="palette-node servo" draggable="true" data-type="servo">Servo</div>
+  <div class="palette-node tone" draggable="true" data-type="tone">tone / noTone</div>
+  <div class="palette-node relay" draggable="true" data-type="relay">Relay</div>
+  <div class="palette-node neopixel" draggable="true" data-type="neopixel">NeoPixel LED</div>
+  <div class="palette-node motordriver" draggable="true" data-type="motordriver">Motor Driver</div>
+
+  <div class="palette-section">Sensors</div>
+  <div class="palette-node dht" draggable="true" data-type="dht">DHT Temp/Humidity</div>
+  <div class="palette-node bmp280" draggable="true" data-type="bmp280">BMP280 Pressure</div>
+  <div class="palette-node ultrasonic" draggable="true" data-type="ultrasonic">Ultrasonic (HC-SR04)</div>
+  <div class="palette-node soilmoist" draggable="true" data-type="soilmoist">Soil Moisture</div>
+  <div class="palette-node oled" draggable="true" data-type="oled">OLED Display</div>
+  <div class="palette-node lora" draggable="true" data-type="lora">LoRa Radio</div>
+
+  <div class="palette-section">Math</div>
+  <div class="palette-node map" draggable="true" data-type="map">map()</div>
+  <div class="palette-node constrain" draggable="true" data-type="constrain">constrain()</div>
+
+  <div class="palette-section">Other</div>
+  <div class="palette-node function" draggable="true" data-type="function">Function</div>
+  <div class="palette-node comment" draggable="true" data-type="comment">Comment</div>
+</div>
+
+<!-- Canvas -->
+<div id="canvas-container">
+  <div id="canvas">
+    <svg id="wires-svg">
+      <path id="temp-wire" d="" />
+    </svg>
+  </div>
+  <button id="tutorial-tab">? Tutorial</button>
+  <div id="tutorial-panel">
+    <div id="tutorial-header">
+      <h3>Tutorial</h3>
+      <span id="tutorial-close">&times;</span>
+    </div>
+    <div id="tutorial-nav"></div>
+    <div id="tutorial-content"></div>
+    <div id="tutorial-buttons">
+      <button id="tut-prev">Previous</button>
+      <button id="tut-next">Next</button>
+    </div>
+  </div>
+  <div id="board-diagram">
+    <button id="board-toggle">Board</button>
+  </div>
+</div>
+
+<!-- Code Panel -->
+<div id="code-panel">
+  <h2>Arduino Code (.ino)</h2>
+  <div id="code-output">Drag setup() and loop() onto the canvas, add blocks inside them, and click Generate.</div>
+  <div id="btn-bar">
+    <button id="btn-generate">Generate</button>
+    <button id="btn-copy">Copy</button>
+    <button id="btn-clear">Clear</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  let nodes = [];
+  let wires = [];
+  let nextId = 1;
+  let selectedNode = null;
+  let dragInfo = null;
+  let wireInfo = null;
+
+  const canvas = document.getElementById('canvas');
+  const canvasContainer = document.getElementById('canvas-container');
+  const svgEl = document.getElementById('wires-svg');
+  const tempWire = document.getElementById('temp-wire');
+  const codeOutput = document.getElementById('code-output');
+  const boardSelect = document.getElementById('board-select');
+
+  // Board pin configs
+  const boards = {
+    uno:  { digital: 14, analog: 6, pwm: [3,5,6,9,10,11] },
+    nano: { digital: 14, analog: 8, pwm: [3,5,6,9,10,11] },
+    mega: { digital: 54, analog: 16, pwm: [2,3,4,5,6,7,8,9,10,11,12,13] },
+    esp32:{ digital: 40, analog: 18, pwm: [] } // ESP32 all pins support PWM via LEDC
+  };
+
+  function getBoard() { return boards[boardSelect.value] || boards.uno; }
+
+  function pinOptions(type) {
+    const b = getBoard();
+    const opts = [];
+    if (type === 'digital' || type === 'any') {
+      for (let i = 0; i < b.digital; i++) opts.push('' + i);
+    }
+    if (type === 'analog') {
+      for (let i = 0; i < b.analog; i++) opts.push('A' + i);
+    }
+    return opts;
+  }
+
+  // ---- Node configs ----
+  function getNodeConfig(type) {
+    switch(type) {
+      case 'setup':
+        return { label: 'setup()', fields: [], inputs: 0, outputs: 1 };
+      case 'loop':
+        return { label: 'loop()', fields: [], inputs: 0, outputs: 1 };
+      case 'variable':
+        return {
+          label: 'Variable',
+          fields: [
+            { key: 'dataType', label: 'Type', type: 'select', options: ['int', 'float', 'long', 'bool', 'char', 'String', 'byte', 'unsigned long'], value: 'int' },
+            { key: 'name', label: 'Name', type: 'text', value: 'myVar' },
+            { key: 'value', label: 'Initial Value', type: 'text', value: '0' }
+          ],
+          inputs: 0, outputs: 1
+        };
+      case 'pinmode':
+        return {
+          label: 'pinMode',
+          fields: [
+            { key: 'pin', label: 'Pin', type: 'text', value: '13' },
+            { key: 'mode', label: 'Mode', type: 'select', options: ['OUTPUT', 'INPUT', 'INPUT_PULLUP'], value: 'OUTPUT' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'digwrite':
+        return {
+          label: 'digitalWrite',
+          fields: [
+            { key: 'pin', label: 'Pin', type: 'text', value: '13' },
+            { key: 'state', label: 'State', type: 'select', options: ['HIGH', 'LOW'], value: 'HIGH' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'digread':
+        return {
+          label: 'digitalRead',
+          fields: [
+            { key: 'pin', label: 'Pin', type: 'text', value: '2' },
+            { key: 'storeTo', label: 'Store in variable', type: 'text', value: 'buttonState' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'anaread':
+        return {
+          label: 'analogRead',
+          fields: [
+            { key: 'pin', label: 'Pin', type: 'text', value: 'A0' },
+            { key: 'storeTo', label: 'Store in variable', type: 'text', value: 'sensorValue' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'anawrite':
+        return {
+          label: 'analogWrite',
+          fields: [
+            { key: 'pin', label: 'Pin', type: 'text', value: '9' },
+            { key: 'value', label: 'Value (0-255)', type: 'text', value: '128' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'serialprint':
+        return {
+          label: 'Serial.print',
+          fields: [
+            { key: 'printType', label: 'Type', type: 'select', options: ['print', 'println'], value: 'println' },
+            { key: 'value', label: 'Value', type: 'text', value: '"Hello"' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'serialread':
+        return {
+          label: 'Serial.read',
+          fields: [
+            { key: 'storeTo', label: 'Store in variable', type: 'text', value: 'inByte' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'delay':
+        return {
+          label: 'delay',
+          fields: [
+            { key: 'ms', label: 'Milliseconds', type: 'text', value: '1000' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'millis':
+        return {
+          label: 'millis()',
+          fields: [
+            { key: 'storeTo', label: 'Store in variable', type: 'text', value: 'currentTime' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'ifthen':
+        return {
+          label: 'if / else',
+          fields: [
+            { key: 'condition', label: 'Condition', type: 'text', value: '', hasVarHelper: true }
+          ],
+          inputs: 1, outputs: 2, outputLabels: ['true', 'false']
+        };
+      case 'forloop':
+        return {
+          label: 'for loop',
+          fields: [
+            { key: 'var', label: 'Variable', type: 'text', value: 'i' },
+            { key: 'start', label: 'From', type: 'text', value: '0' },
+            { key: 'end', label: 'To (<)', type: 'text', value: '10' },
+            { key: 'step', label: 'Step', type: 'text', value: '1' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'whileloop':
+        return {
+          label: 'while loop',
+          fields: [
+            { key: 'condition', label: 'Condition', type: 'text', value: '', hasVarHelper: true }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'function':
+        return {
+          label: 'Function',
+          fields: [
+            { key: 'returnType', label: 'Return Type', type: 'select', options: ['void', 'int', 'float', 'bool', 'String', 'long'], value: 'void' },
+            { key: 'name', label: 'Name', type: 'text', value: 'myFunction' },
+            { key: 'params', label: 'Parameters', type: 'text', value: '' }
+          ],
+          inputs: 0, outputs: 1
+        };
+      case 'servo':
+        return {
+          label: 'Servo',
+          fields: [
+            { key: 'action', label: 'Action', type: 'select', options: ['attach', 'write', 'detach'], value: 'write' },
+            { key: 'name', label: 'Servo Name', type: 'text', value: 'myServo' },
+            { key: 'value', label: 'Pin / Angle', type: 'text', value: '90' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'tone':
+        return {
+          label: 'tone / noTone',
+          fields: [
+            { key: 'action', label: 'Action', type: 'select', options: ['tone', 'noTone'], value: 'tone' },
+            { key: 'pin', label: 'Pin', type: 'text', value: '8' },
+            { key: 'freq', label: 'Frequency (Hz)', type: 'text', value: '440' },
+            { key: 'duration', label: 'Duration (ms, optional)', type: 'text', value: '' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'map':
+        return {
+          label: 'map()',
+          fields: [
+            { key: 'storeTo', label: 'Store in', type: 'text', value: 'mappedVal' },
+            { key: 'value', label: 'Value', type: 'text', value: 'sensorValue' },
+            { key: 'fromLow', label: 'From Low', type: 'text', value: '0' },
+            { key: 'fromHigh', label: 'From High', type: 'text', value: '1023' },
+            { key: 'toLow', label: 'To Low', type: 'text', value: '0' },
+            { key: 'toHigh', label: 'To High', type: 'text', value: '255' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'constrain':
+        return {
+          label: 'constrain()',
+          fields: [
+            { key: 'storeTo', label: 'Store in', type: 'text', value: 'val' },
+            { key: 'value', label: 'Value', type: 'text', value: 'sensorValue' },
+            { key: 'min', label: 'Min', type: 'text', value: '0' },
+            { key: 'max', label: 'Max', type: 'text', value: '255' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'comment':
+        return {
+          label: 'Comment',
+          fields: [
+            { key: 'text', label: 'Comment', type: 'text', value: '' }
+          ],
+          inputs: 1, outputs: 1
+        };
+
+      // ---- Sensor Blocks ----
+      case 'dht':
+        return {
+          label: 'DHT Temp/Humidity',
+          hint: 'DHT11/DHT22 sensor — reads temperature (°C) and humidity (%)',
+          fields: [
+            { key: 'model', label: 'Sensor Model', type: 'select', options: ['DHT11', 'DHT22'], value: 'DHT22' },
+            { key: 'pin', label: 'Data Pin', type: 'text', value: '4' },
+            { key: 'action', label: 'Read', type: 'select', options: ['temperature', 'humidity'], value: 'temperature' },
+            { key: 'storeTo', label: 'Store in variable', type: 'text', value: 'temp' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'bmp280':
+        return {
+          label: 'BMP280 Pressure',
+          hint: 'BMP280 barometric sensor — reads temperature, pressure, altitude via I2C',
+          fields: [
+            { key: 'action', label: 'Read', type: 'select', options: ['temperature', 'pressure', 'altitude'], value: 'temperature' },
+            { key: 'storeTo', label: 'Store in variable', type: 'text', value: 'pressure' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'ultrasonic':
+        return {
+          label: 'Ultrasonic (HC-SR04)',
+          hint: 'HC-SR04 distance sensor — measures distance in cm using sound waves',
+          fields: [
+            { key: 'trigPin', label: 'Trigger Pin', type: 'text', value: '9' },
+            { key: 'echoPin', label: 'Echo Pin', type: 'text', value: '10' },
+            { key: 'storeTo', label: 'Store distance (cm) in', type: 'text', value: 'distance' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'soilmoist':
+        return {
+          label: 'Soil Moisture',
+          hint: 'Capacitive soil moisture sensor — reads moisture level (0-1023, lower = wetter)',
+          fields: [
+            { key: 'pin', label: 'Analog Pin', type: 'text', value: 'A0' },
+            { key: 'storeTo', label: 'Store in variable', type: 'text', value: 'moisture' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'oled':
+        return {
+          label: 'OLED Display',
+          hint: 'SSD1306 0.96" OLED display — I2C (SDA/SCL), 128x64 pixels',
+          fields: [
+            { key: 'action', label: 'Action', type: 'select', options: ['init', 'clear', 'print', 'setCursor', 'display'], value: 'print' },
+            { key: 'text', label: 'Text / Value', type: 'text', value: '"Hello"' },
+            { key: 'x', label: 'X position (setCursor)', type: 'text', value: '0' },
+            { key: 'y', label: 'Y position (setCursor)', type: 'text', value: '0' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'lora':
+        return {
+          label: 'LoRa Radio',
+          hint: 'SX1276/SX1278 LoRa module — long-range radio for agritech sensor networks',
+          fields: [
+            { key: 'action', label: 'Action', type: 'select', options: ['init', 'send', 'available', 'receive'], value: 'send' },
+            { key: 'freq', label: 'Frequency (MHz)', type: 'text', value: '868' },
+            { key: 'data', label: 'Data / Store in', type: 'text', value: '"sensor_data"' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'neopixel':
+        return {
+          label: 'NeoPixel LED',
+          hint: 'WS2812B addressable RGB LED strip — set individual pixel colours',
+          fields: [
+            { key: 'action', label: 'Action', type: 'select', options: ['init', 'setPixel', 'show', 'clear', 'setBrightness'], value: 'setPixel' },
+            { key: 'pin', label: 'Data Pin', type: 'text', value: '6' },
+            { key: 'numPixels', label: 'Number of LEDs (init)', type: 'text', value: '8' },
+            { key: 'pixel', label: 'Pixel Index', type: 'text', value: '0' },
+            { key: 'r', label: 'Red (0-255)', type: 'text', value: '255' },
+            { key: 'g', label: 'Green (0-255)', type: 'text', value: '0' },
+            { key: 'b', label: 'Blue (0-255)', type: 'text', value: '0' },
+            { key: 'brightness', label: 'Brightness (0-255)', type: 'text', value: '50' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'relay':
+        return {
+          label: 'Relay',
+          hint: 'Relay module — switch high-power devices ON/OFF using a digital pin + transistor',
+          fields: [
+            { key: 'pin', label: 'Control Pin', type: 'text', value: '7' },
+            { key: 'state', label: 'State', type: 'select', options: ['ON (HIGH)', 'OFF (LOW)'], value: 'ON (HIGH)' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'motordriver':
+        return {
+          label: 'Motor Driver',
+          hint: 'L298N / L293D motor driver — controls DC motor direction and speed via PWM',
+          fields: [
+            { key: 'action', label: 'Action', type: 'select', options: ['forward', 'backward', 'stop', 'setSpeed'], value: 'forward' },
+            { key: 'in1', label: 'IN1 Pin', type: 'text', value: '8' },
+            { key: 'in2', label: 'IN2 Pin', type: 'text', value: '9' },
+            { key: 'enPin', label: 'Enable/PWM Pin', type: 'text', value: '10' },
+            { key: 'speed', label: 'Speed (0-255)', type: 'text', value: '200' }
+          ],
+          inputs: 1, outputs: 1
+        };
+    }
+  }
+
+  // ---- Node creation ----
+  function createNode(type, x, y) {
+    const config = getNodeConfig(type);
+    const id = nextId++;
+    const nd = { id, type, x, y, config, fieldValues: {}, comment: '', collapsed: false };
+    config.fields.forEach(f => { nd.fieldValues[f.key] = f.value; });
+    nodes.push(nd);
+    renderNode(nd);
+    generateCode();
+    return nd;
+  }
+
+  function renderNode(nd) {
+    const existing = document.getElementById('node-' + nd.id);
+    if (existing) existing.remove();
+
+    const el = document.createElement('div');
+    el.className = 'canvas-node ' + nd.type;
+    el.id = 'node-' + nd.id;
+    el.style.left = nd.x + 'px';
+    el.style.top = nd.y + 'px';
+    el.dataset.nodeId = nd.id;
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'node-header';
+    const toggle = document.createElement('span');
+    toggle.className = 'node-toggle' + (nd.collapsed ? ' collapsed' : '');
+    toggle.textContent = '\u25BC';
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      nd.collapsed = !nd.collapsed;
+      el.classList.toggle('collapsed', nd.collapsed);
+      toggle.classList.toggle('collapsed', nd.collapsed);
+      renderWires();
+    });
+    header.appendChild(toggle);
+    const headerLabel = document.createElement('span');
+    headerLabel.textContent = nd.config.label;
+    headerLabel.style.flex = '1';
+    header.appendChild(headerLabel);
+    const del = document.createElement('span');
+    del.className = 'node-delete';
+    del.textContent = '\u2715';
+    del.addEventListener('click', function(e) { e.stopPropagation(); deleteNode(nd.id); });
+    header.appendChild(del);
+    el.appendChild(header);
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'node-body';
+
+    // Hint text for sensor blocks
+    if (nd.config.hint) {
+      const hintEl = document.createElement('div');
+      hintEl.style.cssText = 'font-size:10px;color:#64B5F6;font-style:italic;margin-bottom:6px;line-height:1.4;padding:4px 6px;background:#0d1b2a;border-radius:4px;';
+      hintEl.textContent = nd.config.hint;
+      body.appendChild(hintEl);
+    }
+
+    // Comment (always visible)
+    const commentLbl = document.createElement('label');
+    commentLbl.textContent = 'Note';
+    body.appendChild(commentLbl);
+    const commentTa = document.createElement('textarea');
+    commentTa.rows = 1;
+    commentTa.placeholder = 'What does this do?';
+    commentTa.value = nd.comment;
+    commentTa.addEventListener('input', function() { nd.comment = this.value; generateCode(); });
+    commentTa.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+    body.appendChild(commentTa);
+
+    // Collapsible fields
+    const fieldsDiv = document.createElement('div');
+    fieldsDiv.className = 'node-fields';
+
+    nd.config.fields.forEach(function(f) {
+      const lbl = document.createElement('label');
+      lbl.textContent = f.label;
+      fieldsDiv.appendChild(lbl);
+
+      let input;
+      if (f.type === 'select') {
+        input = document.createElement('select');
+        f.options.forEach(function(opt) {
+          const o = document.createElement('option');
+          o.value = opt; o.textContent = opt;
+          if (opt === nd.fieldValues[f.key]) o.selected = true;
+          input.appendChild(o);
+        });
+      } else {
+        input = document.createElement('input');
+        input.type = 'text';
+        input.value = nd.fieldValues[f.key];
+      }
+      input.dataset.fieldKey = f.key;
+      input.addEventListener('input', function() { nd.fieldValues[f.key] = this.value; generateCode(); });
+      input.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+
+      if (f.hasVarHelper) {
+        const helperDiv = document.createElement('div');
+        helperDiv.className = 'var-helper';
+        helperDiv.dataset.nodeId = nd.id;
+        helperDiv.dataset.fieldKey = f.key;
+        const tip = document.createElement('span');
+        tip.className = 'op-tip';
+        tip.textContent = 'operators';
+        const tipContent = document.createElement('span');
+        tipContent.className = 'op-tip-content';
+        tipContent.innerHTML = '<b>Comparison:</b><br>== != &gt; &lt; &gt;= &lt;=<br><b>Logic:</b><br>&amp;&amp; (AND) &nbsp; || (OR) &nbsp; ! (NOT)';
+        tip.appendChild(tipContent);
+        tip.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+        helperDiv.appendChild(tip);
+        fieldsDiv.appendChild(helperDiv);
+        fieldsDiv.appendChild(input);
+      } else {
+        fieldsDiv.appendChild(input);
+      }
+    });
+
+    body.appendChild(fieldsDiv);
+    el.appendChild(body);
+    if (nd.collapsed) el.classList.add('collapsed');
+
+    // Ports
+    const midY = 20; // header center for single-port nodes
+
+    for (let i = 0; i < nd.config.inputs; i++) {
+      const port = document.createElement('div');
+      port.className = 'port input';
+      port.dataset.nodeId = nd.id;
+      port.dataset.portType = 'input';
+      port.dataset.portIndex = i;
+      port.style.top = midY + 'px';
+      el.appendChild(port);
+    }
+
+    const numOutputs = nd.config.outputs;
+    for (let i = 0; i < numOutputs; i++) {
+      const port = document.createElement('div');
+      port.className = 'port output';
+      port.dataset.nodeId = nd.id;
+      port.dataset.portType = 'output';
+      port.dataset.portIndex = i;
+      if (numOutputs === 1) {
+        port.style.top = midY + 'px';
+      } else {
+        port.style.top = (midY - 10 + i * 20) + 'px';
+      }
+      el.appendChild(port);
+      if (nd.config.outputLabels && nd.config.outputLabels[i]) {
+        const lbl = document.createElement('span');
+        lbl.className = 'port-label output-label';
+        lbl.textContent = nd.config.outputLabels[i];
+        lbl.style.top = (numOutputs === 1 ? midY - 4 : midY - 14 + i * 20) + 'px';
+        el.appendChild(lbl);
+      }
+    }
+
+    // Drag
+    el.addEventListener('mousedown', function(e) {
+      if (e.target.classList.contains('port')) return;
+      if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+      e.preventDefault();
+      selectedNode = nd;
+      document.querySelectorAll('.canvas-node').forEach(n => n.classList.remove('selected'));
+      el.classList.add('selected');
+      const rect = canvasContainer.getBoundingClientRect();
+      dragInfo = { node: nd, el: el, offsetX: e.clientX - rect.left - nd.x, offsetY: e.clientY - rect.top - nd.y };
+    });
+
+    canvas.appendChild(el);
+  }
+
+  function deleteNode(id) {
+    nodes = nodes.filter(n => n.id !== id);
+    wires = wires.filter(w => w.from.nodeId !== id && w.to.nodeId !== id);
+    const el = document.getElementById('node-' + id);
+    if (el) el.remove();
+    renderWires();
+    generateCode();
+  }
+
+  // ---- Wires ----
+  function getPortPos(nodeId, portType, portIndex) {
+    const el = document.getElementById('node-' + nodeId);
+    if (!el) return { x: 0, y: 0 };
+    const ports = el.querySelectorAll('.port.' + portType);
+    const port = ports[portIndex];
+    if (!port) return { x: 0, y: 0 };
+    const rect = port.getBoundingClientRect();
+    const cr = canvasContainer.getBoundingClientRect();
+    return { x: rect.left + rect.width/2 - cr.left, y: rect.top + rect.height/2 - cr.top };
+  }
+
+  function wirePath(x1, y1, x2, y2) {
+    const dx = Math.abs(x2 - x1) * 0.5;
+    return 'M ' + x1 + ' ' + y1 + ' C ' + (x1+dx) + ' ' + y1 + ', ' + (x2-dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+  }
+
+  function renderWires() {
+    svgEl.querySelectorAll('path:not(#temp-wire)').forEach(p => p.remove());
+    wires.forEach(function(w, idx) {
+      const from = getPortPos(w.from.nodeId, 'output', w.from.portIndex);
+      const to = getPortPos(w.to.nodeId, 'input', w.to.portIndex);
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', wirePath(from.x, from.y, to.x, to.y));
+      path.setAttribute('stroke', '#00bcd4');
+      path.setAttribute('stroke-width', '2.5');
+      path.setAttribute('fill', 'none');
+      path.dataset.wireIndex = idx;
+      path.addEventListener('dblclick', function() { wires.splice(idx, 1); renderWires(); generateCode(); });
+      svgEl.appendChild(path);
+    });
+    refreshVarHelpers();
+  }
+
+  function refreshVarHelpers() {
+    const varNames = nodes.filter(n => n.type === 'variable').map(n => n.fieldValues.name.trim()).filter(Boolean);
+    document.querySelectorAll('.var-helper').forEach(function(helperDiv) {
+      const fieldKey = helperDiv.dataset.fieldKey;
+      const nodeId = parseInt(helperDiv.dataset.nodeId);
+      helperDiv.querySelectorAll('.var-btn, .var-helper-empty').forEach(el => el.remove());
+
+      if (varNames.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'var-helper-empty';
+        empty.textContent = 'Add Variable nodes';
+        helperDiv.insertBefore(empty, helperDiv.firstChild);
+      } else {
+        const nodeEl = document.getElementById('node-' + nodeId);
+        const inputField = nodeEl ? nodeEl.querySelector('[data-field-key="' + fieldKey + '"]') : null;
+        varNames.forEach(function(vn) {
+          const btn = document.createElement('button');
+          btn.className = 'var-btn';
+          btn.textContent = vn;
+          btn.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (inputField) {
+              const s = inputField.selectionStart, end = inputField.selectionEnd;
+              const val = inputField.value;
+              inputField.value = val.substring(0, s) + vn + val.substring(end);
+              inputField.focus();
+              inputField.selectionStart = inputField.selectionEnd = s + vn.length;
+              const nd = nodes.find(n => n.id === nodeId);
+              if (nd) { nd.fieldValues[fieldKey] = inputField.value; generateCode(); }
+            }
+          });
+          helperDiv.insertBefore(btn, helperDiv.querySelector('.op-tip'));
+        });
+      }
+    });
+  }
+
+  // Wire creation
+  canvas.addEventListener('mousedown', function(e) {
+    if (!e.target.classList.contains('port')) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.target.dataset.portType !== 'output') return;
+    const cr = canvasContainer.getBoundingClientRect();
+    wireInfo = {
+      fromNodeId: parseInt(e.target.dataset.nodeId),
+      fromPortIndex: parseInt(e.target.dataset.portIndex),
+      startX: e.clientX - cr.left, startY: e.clientY - cr.top
+    };
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    const cr = canvasContainer.getBoundingClientRect();
+    if (dragInfo) {
+      dragInfo.node.x = Math.max(0, e.clientX - cr.left - dragInfo.offsetX);
+      dragInfo.node.y = Math.max(0, e.clientY - cr.top - dragInfo.offsetY);
+      dragInfo.el.style.left = dragInfo.node.x + 'px';
+      dragInfo.el.style.top = dragInfo.node.y + 'px';
+      renderWires();
+    }
+    if (wireInfo) {
+      tempWire.setAttribute('d', wirePath(wireInfo.startX, wireInfo.startY, e.clientX - cr.left, e.clientY - cr.top));
+    }
+  });
+
+  document.addEventListener('mouseup', function(e) {
+    if (dragInfo) dragInfo = null;
+    if (wireInfo) {
+      tempWire.setAttribute('d', '');
+      const t = e.target;
+      if (t.classList.contains('port') && t.dataset.portType === 'input') {
+        const toId = parseInt(t.dataset.nodeId), toIdx = parseInt(t.dataset.portIndex);
+        if (toId !== wireInfo.fromNodeId) {
+          const dup = wires.some(w => w.from.nodeId === wireInfo.fromNodeId && w.from.portIndex === wireInfo.fromPortIndex && w.to.nodeId === toId && w.to.portIndex === toIdx);
+          if (!dup) { wires.push({ from: { nodeId: wireInfo.fromNodeId, portIndex: wireInfo.fromPortIndex }, to: { nodeId: toId, portIndex: toIdx } }); renderWires(); generateCode(); }
+        }
+      }
+      wireInfo = null;
+    }
+  });
+
+  // Palette drag & drop
+  document.querySelectorAll('.palette-node').forEach(function(pn) {
+    pn.addEventListener('dragstart', function(e) { e.dataTransfer.setData('nodeType', pn.dataset.type); });
+  });
+  canvasContainer.addEventListener('dragover', function(e) { e.preventDefault(); });
+  canvasContainer.addEventListener('drop', function(e) {
+    e.preventDefault();
+    const type = e.dataTransfer.getData('nodeType');
+    if (!type) return;
+    const r = canvasContainer.getBoundingClientRect();
+    createNode(type, Math.max(0, e.clientX - r.left - 90), Math.max(0, e.clientY - r.top - 20));
+  });
+
+  canvasContainer.addEventListener('click', function(e) {
+    if (e.target === canvas || e.target === canvasContainer || e.target === svgEl) {
+      selectedNode = null;
+      document.querySelectorAll('.canvas-node').forEach(n => n.classList.remove('selected'));
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Delete' && selectedNode && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+      deleteNode(selectedNode.id);
+      selectedNode = null;
+    }
+  });
+
+  boardSelect.addEventListener('change', function() { generateCode(); renderBoardDiagram(); });
+
+  // ---- Code generation ----
+  function getNodeById(id) { return nodes.find(n => n.id === id); }
+
+  function getOutgoing(nodeId, portIndex) {
+    return wires.filter(w => w.from.nodeId === nodeId && w.from.portIndex === portIndex).map(w => getNodeById(w.to.nodeId)).filter(Boolean);
+  }
+
+  function genCode(node, indent, visited) {
+    if (!node || visited.has(node.id)) return '';
+    visited.add(node.id);
+    const pad = '  '.repeat(indent);
+    let code = '';
+
+    // Comment from note field
+    if (node.comment) {
+      node.comment.split('\n').forEach(l => { code += pad + '// ' + l + '\n'; });
+    }
+
+    switch(node.type) {
+      case 'variable':
+        return code; // handled globally
+
+      case 'setup': {
+        // setup handled at top level
+        const children = getOutgoing(node.id, 0);
+        children.forEach(n => { code += genCode(n, indent, visited); });
+        return code;
+      }
+
+      case 'loop': {
+        const children = getOutgoing(node.id, 0);
+        children.forEach(n => { code += genCode(n, indent, visited); });
+        return code;
+      }
+
+      case 'pinmode':
+        code += pad + 'pinMode(' + node.fieldValues.pin + ', ' + node.fieldValues.mode + ');\n';
+        break;
+
+      case 'digwrite':
+        code += pad + 'digitalWrite(' + node.fieldValues.pin + ', ' + node.fieldValues.state + ');\n';
+        break;
+
+      case 'digread':
+        code += pad + node.fieldValues.storeTo + ' = digitalRead(' + node.fieldValues.pin + ');\n';
+        break;
+
+      case 'anaread':
+        code += pad + node.fieldValues.storeTo + ' = analogRead(' + node.fieldValues.pin + ');\n';
+        break;
+
+      case 'anawrite':
+        code += pad + 'analogWrite(' + node.fieldValues.pin + ', ' + node.fieldValues.value + ');\n';
+        break;
+
+      case 'serialprint':
+        code += pad + 'Serial.' + node.fieldValues.printType + '(' + node.fieldValues.value + ');\n';
+        break;
+
+      case 'serialread':
+        code += pad + node.fieldValues.storeTo + ' = Serial.read();\n';
+        break;
+
+      case 'delay':
+        code += pad + 'delay(' + node.fieldValues.ms + ');\n';
+        break;
+
+      case 'millis':
+        code += pad + node.fieldValues.storeTo + ' = millis();\n';
+        break;
+
+      case 'ifthen': {
+        const cond = node.fieldValues.condition || 'true';
+        code += pad + 'if (' + cond + ') {\n';
+        getOutgoing(node.id, 0).forEach(n => { code += genCode(n, indent + 1, visited); });
+        code += pad + '}';
+        const falseBranch = getOutgoing(node.id, 1);
+        if (falseBranch.length > 0) {
+          code += ' else {\n';
+          falseBranch.forEach(n => { code += genCode(n, indent + 1, visited); });
+          code += pad + '}';
+        }
+        code += '\n';
+        return code;
+      }
+
+      case 'forloop': {
+        const v = node.fieldValues.var || 'i';
+        code += pad + 'for (int ' + v + ' = ' + node.fieldValues.start + '; ' + v + ' < ' + node.fieldValues.end + '; ' + v + ' += ' + node.fieldValues.step + ') {\n';
+        getOutgoing(node.id, 0).forEach(n => { code += genCode(n, indent + 1, visited); });
+        code += pad + '}\n';
+        return code;
+      }
+
+      case 'whileloop': {
+        const cond = node.fieldValues.condition || 'true';
+        code += pad + 'while (' + cond + ') {\n';
+        getOutgoing(node.id, 0).forEach(n => { code += genCode(n, indent + 1, visited); });
+        code += pad + '}\n';
+        return code;
+      }
+
+      case 'function': {
+        // functions handled at top level
+        return code;
+      }
+
+      case 'servo': {
+        const a = node.fieldValues.action;
+        const nm = node.fieldValues.name;
+        if (a === 'attach') code += pad + nm + '.attach(' + node.fieldValues.value + ');\n';
+        else if (a === 'write') code += pad + nm + '.write(' + node.fieldValues.value + ');\n';
+        else code += pad + nm + '.detach();\n';
+        break;
+      }
+
+      case 'tone': {
+        if (node.fieldValues.action === 'noTone') {
+          code += pad + 'noTone(' + node.fieldValues.pin + ');\n';
+        } else {
+          let args = node.fieldValues.pin + ', ' + node.fieldValues.freq;
+          if (node.fieldValues.duration) args += ', ' + node.fieldValues.duration;
+          code += pad + 'tone(' + args + ');\n';
+        }
+        break;
+      }
+
+      case 'map':
+        code += pad + node.fieldValues.storeTo + ' = map(' + node.fieldValues.value + ', ' + node.fieldValues.fromLow + ', ' + node.fieldValues.fromHigh + ', ' + node.fieldValues.toLow + ', ' + node.fieldValues.toHigh + ');\n';
+        break;
+
+      case 'constrain':
+        code += pad + node.fieldValues.storeTo + ' = constrain(' + node.fieldValues.value + ', ' + node.fieldValues.min + ', ' + node.fieldValues.max + ');\n';
+        break;
+
+      case 'comment':
+        if (node.fieldValues.text) code += pad + '// ' + node.fieldValues.text + '\n';
+        break;
+
+      // ---- Sensor Blocks ----
+      case 'dht': {
+        const v = node.fieldValues.storeTo || 'temp';
+        if (node.fieldValues.action === 'temperature') {
+          code += pad + v + ' = dht.readTemperature();\n';
+        } else {
+          code += pad + v + ' = dht.readHumidity();\n';
+        }
+        break;
+      }
+
+      case 'bmp280': {
+        const v = node.fieldValues.storeTo || 'pressure';
+        if (node.fieldValues.action === 'temperature') code += pad + v + ' = bmp.readTemperature();\n';
+        else if (node.fieldValues.action === 'pressure') code += pad + v + ' = bmp.readPressure() / 100.0F;\n';
+        else code += pad + v + ' = bmp.readAltitude(1013.25);\n';
+        break;
+      }
+
+      case 'ultrasonic': {
+        const trig = node.fieldValues.trigPin || '9';
+        const echo = node.fieldValues.echoPin || '10';
+        const v = node.fieldValues.storeTo || 'distance';
+        code += pad + 'digitalWrite(' + trig + ', LOW);\n';
+        code += pad + 'delayMicroseconds(2);\n';
+        code += pad + 'digitalWrite(' + trig + ', HIGH);\n';
+        code += pad + 'delayMicroseconds(10);\n';
+        code += pad + 'digitalWrite(' + trig + ', LOW);\n';
+        code += pad + v + ' = pulseIn(' + echo + ', HIGH) * 0.034 / 2;\n';
+        break;
+      }
+
+      case 'soilmoist': {
+        const v = node.fieldValues.storeTo || 'moisture';
+        code += pad + v + ' = analogRead(' + node.fieldValues.pin + ');\n';
+        break;
+      }
+
+      case 'oled': {
+        const a = node.fieldValues.action;
+        if (a === 'init') code += pad + 'display.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n';
+        else if (a === 'clear') code += pad + 'display.clearDisplay();\n';
+        else if (a === 'setCursor') code += pad + 'display.setCursor(' + node.fieldValues.x + ', ' + node.fieldValues.y + ');\n';
+        else if (a === 'print') code += pad + 'display.print(' + node.fieldValues.text + ');\n';
+        else if (a === 'display') code += pad + 'display.display();\n';
+        break;
+      }
+
+      case 'lora': {
+        const a = node.fieldValues.action;
+        if (a === 'init') code += pad + 'LoRa.begin(' + node.fieldValues.freq + 'E6);\n';
+        else if (a === 'send') {
+          code += pad + 'LoRa.beginPacket();\n';
+          code += pad + 'LoRa.print(' + node.fieldValues.data + ');\n';
+          code += pad + 'LoRa.endPacket();\n';
+        }
+        else if (a === 'available') code += pad + 'int packetSize = LoRa.parsePacket();\n';
+        else if (a === 'receive') code += pad + node.fieldValues.data + ' = LoRa.readString();\n';
+        break;
+      }
+
+      case 'neopixel': {
+        const a = node.fieldValues.action;
+        if (a === 'init') code += pad + 'pixels.begin();\n';
+        else if (a === 'setPixel') code += pad + 'pixels.setPixelColor(' + node.fieldValues.pixel + ', pixels.Color(' + node.fieldValues.r + ', ' + node.fieldValues.g + ', ' + node.fieldValues.b + '));\n';
+        else if (a === 'show') code += pad + 'pixels.show();\n';
+        else if (a === 'clear') code += pad + 'pixels.clear();\n';
+        else if (a === 'setBrightness') code += pad + 'pixels.setBrightness(' + node.fieldValues.brightness + ');\n';
+        break;
+      }
+
+      case 'relay': {
+        const state = node.fieldValues.state.includes('HIGH') ? 'HIGH' : 'LOW';
+        code += pad + 'digitalWrite(' + node.fieldValues.pin + ', ' + state + ');\n';
+        break;
+      }
+
+      case 'motordriver': {
+        const a = node.fieldValues.action;
+        const in1 = node.fieldValues.in1;
+        const in2 = node.fieldValues.in2;
+        const en = node.fieldValues.enPin;
+        if (a === 'forward') {
+          code += pad + 'digitalWrite(' + in1 + ', HIGH);\n';
+          code += pad + 'digitalWrite(' + in2 + ', LOW);\n';
+          code += pad + 'analogWrite(' + en + ', ' + node.fieldValues.speed + ');\n';
+        } else if (a === 'backward') {
+          code += pad + 'digitalWrite(' + in1 + ', LOW);\n';
+          code += pad + 'digitalWrite(' + in2 + ', HIGH);\n';
+          code += pad + 'analogWrite(' + en + ', ' + node.fieldValues.speed + ');\n';
+        } else if (a === 'stop') {
+          code += pad + 'digitalWrite(' + in1 + ', LOW);\n';
+          code += pad + 'digitalWrite(' + in2 + ', LOW);\n';
+          code += pad + 'analogWrite(' + en + ', 0);\n';
+        } else if (a === 'setSpeed') {
+          code += pad + 'analogWrite(' + en + ', ' + node.fieldValues.speed + ');\n';
+        }
+        break;
+      }
+    }
+
+    // Follow next
+    const next = getOutgoing(node.id, 0);
+    next.forEach(n => { code += genCode(n, indent, visited); });
+    return code;
+  }
+
+  function generateCode() {
+    let code = '';
+    const visited = new Set();
+
+    // Check for includes
+    const needsServo = nodes.some(n => n.type === 'servo');
+    const needsSerial = nodes.some(n => n.type === 'serialprint' || n.type === 'serialread');
+    const needsDHT = nodes.some(n => n.type === 'dht');
+    const needsBMP = nodes.some(n => n.type === 'bmp280');
+    const needsOLED = nodes.some(n => n.type === 'oled');
+    const needsLoRa = nodes.some(n => n.type === 'lora');
+    const needsNeoPixel = nodes.some(n => n.type === 'neopixel');
+    const servoNames = [...new Set(nodes.filter(n => n.type === 'servo').map(n => n.fieldValues.name.trim()).filter(Boolean))];
+
+    // Includes
+    if (needsServo) code += '#include <Servo.h>\n';
+    if (needsDHT) {
+      const dhtModel = (nodes.find(n => n.type === 'dht') || {fieldValues:{}}).fieldValues.model || 'DHT22';
+      const dhtPin = (nodes.find(n => n.type === 'dht') || {fieldValues:{}}).fieldValues.pin || '4';
+      code += '#include <DHT.h>\n';
+      code += '#define DHTPIN ' + dhtPin + '\n';
+      code += '#define DHTTYPE ' + dhtModel + '\n';
+    }
+    if (needsBMP) {
+      code += '#include <Wire.h>\n';
+      code += '#include <Adafruit_BMP280.h>\n';
+    }
+    if (needsOLED) {
+      code += '#include <Wire.h>\n';
+      code += '#include <Adafruit_GFX.h>\n';
+      code += '#include <Adafruit_SSD1306.h>\n';
+    }
+    if (needsLoRa) code += '#include <LoRa.h>\n';
+    if (needsNeoPixel) {
+      const npPin = (nodes.find(n => n.type === 'neopixel') || {fieldValues:{}}).fieldValues.pin || '6';
+      const npNum = (nodes.find(n => n.type === 'neopixel') || {fieldValues:{}}).fieldValues.numPixels || '8';
+      code += '#include <Adafruit_NeoPixel.h>\n';
+      code += '#define NEOPIXEL_PIN ' + npPin + '\n';
+      code += '#define NUM_PIXELS ' + npNum + '\n';
+    }
+    if (needsServo || needsDHT || needsBMP || needsOLED || needsLoRa || needsNeoPixel) code += '\n';
+
+    // Global variables
+    const varNodes = nodes.filter(n => n.type === 'variable');
+    if (varNodes.length > 0) {
+      code += '// Global Variables\n';
+      varNodes.forEach(function(n) {
+        visited.add(n.id);
+        if (n.comment) n.comment.split('\n').forEach(l => { code += '// ' + l + '\n'; });
+        code += n.fieldValues.dataType + ' ' + n.fieldValues.name + ' = ' + n.fieldValues.value + ';\n';
+      });
+      code += '\n';
+    }
+
+    // Servo objects
+    if (servoNames.length > 0) {
+      servoNames.forEach(nm => { code += 'Servo ' + nm + ';\n'; });
+      code += '\n';
+    }
+
+    // Sensor objects
+    if (needsDHT) code += 'DHT dht(DHTPIN, DHTTYPE);\n\n';
+    if (needsBMP) code += 'Adafruit_BMP280 bmp;\n\n';
+    if (needsOLED) code += 'Adafruit_SSD1306 display(128, 64, &Wire, -1);\n\n';
+    if (needsNeoPixel) code += 'Adafruit_NeoPixel pixels(NUM_PIXELS, NEOPIXEL_PIN, NEO_GRB + NEO_KHZ800);\n\n';
+
+    // Functions (not setup/loop)
+    const funcNodes = nodes.filter(n => n.type === 'function');
+    funcNodes.forEach(function(fn) {
+      visited.add(fn.id);
+      if (fn.comment) fn.comment.split('\n').forEach(l => { code += '// ' + l + '\n'; });
+      const params = fn.fieldValues.params || '';
+      code += fn.fieldValues.returnType + ' ' + fn.fieldValues.name + '(' + params + ') {\n';
+      // Get children directly instead of calling genCode on the function node itself
+      getOutgoing(fn.id, 0).forEach(function(n) { code += genCode(n, 1, visited); });
+      code += '}\n\n';
+    });
+
+    // setup()
+    const setupNode = nodes.find(n => n.type === 'setup');
+    code += 'void setup() {\n';
+    if (needsSerial) code += '  Serial.begin(9600);\n';
+    if (needsDHT) code += '  dht.begin();\n';
+    if (needsBMP) code += '  bmp.begin(0x76);\n';
+    if (setupNode) {
+      visited.add(setupNode.id);
+      if (setupNode.comment) setupNode.comment.split('\n').forEach(l => { code += '  // ' + l + '\n'; });
+      getOutgoing(setupNode.id, 0).forEach(n => { code += genCode(n, 1, visited); });
+    }
+    code += '}\n\n';
+
+    // loop()
+    const loopNode = nodes.find(n => n.type === 'loop');
+    code += 'void loop() {\n';
+    if (loopNode) {
+      visited.add(loopNode.id);
+      if (loopNode.comment) loopNode.comment.split('\n').forEach(l => { code += '  // ' + l + '\n'; });
+      getOutgoing(loopNode.id, 0).forEach(n => { code += genCode(n, 1, visited); });
+    }
+    code += '}\n';
+
+    codeOutput.textContent = code;
+    highlightUsedPins();
+  }
+
+  // ---- Buttons ----
+  document.getElementById('btn-generate').addEventListener('click', generateCode);
+
+  document.getElementById('btn-copy').addEventListener('click', function() {
+    navigator.clipboard.writeText(codeOutput.textContent).then(function() {
+      const btn = document.getElementById('btn-copy');
+      btn.textContent = 'Copied!';
+      setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
+    });
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', function() {
+    nodes = []; wires = []; nextId = 1;
+    canvas.querySelectorAll('.canvas-node').forEach(el => el.remove());
+    svgEl.querySelectorAll('path:not(#temp-wire)').forEach(p => p.remove());
+    codeOutput.textContent = 'Canvas cleared. Drag nodes to begin.';
+    renderBoardDiagram();
+  });
+
+  // ======== BOARD DIAGRAM ========
+  const boardLayouts = {
+    uno: {
+      name: 'Arduino Uno', w: 280, h: 160,
+      topPins:  [{id:'D13',l:'13',x:30},{id:'D12',l:'12',x:48},{id:'D11',l:'~11',x:66},{id:'D10',l:'~10',x:84},{id:'D9',l:'~9',x:102},{id:'D8',l:'8',x:120},{id:'D7',l:'7',x:148},{id:'D6',l:'~6',x:166},{id:'D5',l:'~5',x:184},{id:'D4',l:'4',x:202},{id:'D3',l:'~3',x:220},{id:'D2',l:'2',x:238},{id:'D1',l:'TX',x:252},{id:'D0',l:'RX',x:266}],
+      botPins:  [{id:'A0',l:'A0',x:148},{id:'A1',l:'A1',x:166},{id:'A2',l:'A2',x:184},{id:'A3',l:'A3',x:202},{id:'A4',l:'A4',x:220},{id:'A5',l:'A5',x:238}],
+      pwm: ['~11','~10','~9','~6','~5','~3']
+    },
+    nano: {
+      name: 'Arduino Nano', w: 240, h: 130,
+      topPins:  [{id:'D13',l:'13',x:30},{id:'D12',l:'12',x:46},{id:'D11',l:'~11',x:62},{id:'D10',l:'~10',x:78},{id:'D9',l:'~9',x:94},{id:'D8',l:'8',x:110},{id:'D7',l:'7',x:126},{id:'D6',l:'~6',x:142},{id:'D5',l:'~5',x:158},{id:'D4',l:'4',x:174},{id:'D3',l:'~3',x:190},{id:'D2',l:'2',x:206}],
+      botPins:  [{id:'A0',l:'A0',x:62},{id:'A1',l:'A1',x:78},{id:'A2',l:'A2',x:94},{id:'A3',l:'A3',x:110},{id:'A4',l:'A4',x:126},{id:'A5',l:'A5',x:142},{id:'A6',l:'A6',x:158},{id:'A7',l:'A7',x:174}],
+      pwm: ['~11','~10','~9','~6','~5','~3']
+    },
+    mega: {
+      name: 'Arduino Mega', w: 380, h: 160,
+      topPins:  [{id:'D13',l:'13',x:30},{id:'D12',l:'12',x:44},{id:'D11',l:'~11',x:58},{id:'D10',l:'~10',x:72},{id:'D9',l:'~9',x:86},{id:'D8',l:'~8',x:100},{id:'D7',l:'~7',x:114},{id:'D6',l:'~6',x:128},{id:'D5',l:'~5',x:142},{id:'D4',l:'~4',x:156},{id:'D3',l:'~3',x:170},{id:'D2',l:'~2',x:184},{id:'D1',l:'TX',x:198},{id:'D0',l:'RX',x:212},{id:'D22',l:'22',x:236},{id:'D24',l:'24',x:250},{id:'D26',l:'26',x:264},{id:'D28',l:'28',x:278},{id:'D30',l:'30',x:292},{id:'D32',l:'32',x:306},{id:'D34',l:'34',x:320},{id:'D36',l:'36',x:334},{id:'D38',l:'38',x:348},{id:'D40',l:'40',x:362}],
+      botPins:  [{id:'A0',l:'A0',x:100},{id:'A1',l:'A1',x:114},{id:'A2',l:'A2',x:128},{id:'A3',l:'A3',x:142},{id:'A4',l:'A4',x:156},{id:'A5',l:'A5',x:170},{id:'A6',l:'A6',x:184},{id:'A7',l:'A7',x:198},{id:'A8',l:'A8',x:236},{id:'A9',l:'A9',x:250},{id:'A10',l:'A10',x:264},{id:'A11',l:'A11',x:278},{id:'A12',l:'A12',x:292},{id:'A13',l:'A13',x:306},{id:'A14',l:'A14',x:320},{id:'A15',l:'A15',x:334}],
+      pwm: ['~2','~3','~4','~5','~6','~7','~8','~9','~10','~11','~12','~13']
+    },
+    esp32: {
+      name: 'ESP32 DevKit', w: 260, h: 170,
+      topPins:  [{id:'D23',l:'23',x:30},{id:'D22',l:'22',x:48},{id:'D1',l:'TX',x:66},{id:'D3',l:'RX',x:84},{id:'D21',l:'21',x:102},{id:'D19',l:'19',x:120},{id:'D18',l:'18',x:138},{id:'D5',l:'5',x:156},{id:'D17',l:'17',x:174},{id:'D16',l:'16',x:192},{id:'D4',l:'4',x:210},{id:'D2',l:'2',x:228}],
+      botPins:  [{id:'D36',l:'VP',x:30},{id:'D39',l:'VN',x:48},{id:'D34',l:'34',x:66},{id:'D35',l:'35',x:84},{id:'D32',l:'32',x:102},{id:'D33',l:'33',x:120},{id:'D25',l:'25',x:138},{id:'D26',l:'26',x:156},{id:'D27',l:'27',x:174},{id:'D14',l:'14',x:192},{id:'D12',l:'12',x:210},{id:'D13',l:'13',x:228}],
+      pwm: []
+    }
+  };
+
+  let boardVisible = true;
+  const boardDiagram = document.getElementById('board-diagram');
+  const boardToggle = document.getElementById('board-toggle');
+
+  boardToggle.addEventListener('click', function() {
+    boardVisible = !boardVisible;
+    const svg = boardDiagram.querySelector('svg');
+    const legend = boardDiagram.querySelector('#board-legend');
+    if (svg) svg.style.display = boardVisible ? 'block' : 'none';
+    if (legend) legend.style.display = boardVisible ? 'flex' : 'none';
+    boardToggle.textContent = boardVisible ? 'Board' : 'Show Board';
+  });
+
+  function renderBoardDiagram() {
+    const layout = boardLayouts[boardSelect.value] || boardLayouts.uno;
+    const W = layout.w, H = layout.h;
+
+    // Remove old svg/legend
+    const oldSvg = boardDiagram.querySelector('svg');
+    const oldLeg = boardDiagram.querySelector('#board-legend');
+    if (oldSvg) oldSvg.remove();
+    if (oldLeg) oldLeg.remove();
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    if (!boardVisible) svg.style.display = 'none';
+
+    // PCB
+    const pcb = document.createElementNS(ns, 'rect');
+    pcb.setAttribute('x', 5); pcb.setAttribute('y', 20);
+    pcb.setAttribute('width', W - 10); pcb.setAttribute('height', H - 40);
+    pcb.setAttribute('rx', 6); pcb.setAttribute('fill', '#1b5e20'); pcb.setAttribute('stroke', '#2e7d32'); pcb.setAttribute('stroke-width', '1.5');
+    svg.appendChild(pcb);
+
+    // USB connector
+    const usb = document.createElementNS(ns, 'rect');
+    usb.setAttribute('x', 0); usb.setAttribute('y', H/2 - 15);
+    usb.setAttribute('width', 18); usb.setAttribute('height', 30);
+    usb.setAttribute('rx', 2); usb.setAttribute('fill', '#546E7A'); usb.setAttribute('stroke', '#78909C');
+    svg.appendChild(usb);
+
+    // Chip
+    const chip = document.createElementNS(ns, 'rect');
+    chip.setAttribute('x', W/2 - 25); chip.setAttribute('y', H/2 - 12);
+    chip.setAttribute('width', 50); chip.setAttribute('height', 24);
+    chip.setAttribute('rx', 2); chip.setAttribute('fill', '#212121'); chip.setAttribute('stroke', '#444');
+    svg.appendChild(chip);
+
+    // Board name
+    const nameText = document.createElementNS(ns, 'text');
+    nameText.setAttribute('x', W/2); nameText.setAttribute('y', H/2 + 3);
+    nameText.setAttribute('text-anchor', 'middle'); nameText.setAttribute('font-size', '8');
+    nameText.setAttribute('fill', '#888'); nameText.setAttribute('font-family', 'sans-serif');
+    nameText.textContent = layout.name;
+    svg.appendChild(nameText);
+
+    // Draw pins
+    function drawPin(pin, y, labelY, cls) {
+      const g = document.createElementNS(ns, 'g');
+      g.setAttribute('class', 'board-pin');
+      g.dataset.pinId = pin.id;
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', pin.x); c.setAttribute('cy', y);
+      c.setAttribute('r', 4); c.setAttribute('fill', '#555'); c.setAttribute('stroke', '#777');
+      g.appendChild(c);
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', pin.x); t.setAttribute('y', labelY);
+      t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '7');
+      t.setAttribute('fill', '#aaa'); t.setAttribute('font-family', 'monospace');
+      t.textContent = pin.l;
+      g.appendChild(t);
+      svg.appendChild(g);
+    }
+
+    layout.topPins.forEach(function(p) { drawPin(p, 26, 18, 'top'); });
+    layout.botPins.forEach(function(p) { drawPin(p, H - 26, H - 14, 'bot'); });
+
+    boardDiagram.appendChild(svg);
+
+    // Legend
+    const legend = document.createElement('div');
+    legend.id = 'board-legend';
+    if (!boardVisible) legend.style.display = 'none';
+    legend.innerHTML = '<span class="legend-item"><span class="legend-dot" style="background:#ff9800"></span>OUTPUT</span>' +
+      '<span class="legend-item"><span class="legend-dot" style="background:#4caf50"></span>INPUT</span>' +
+      '<span class="legend-item"><span class="legend-dot" style="background:#ab47bc"></span>Analog</span>' +
+      '<span class="legend-item"><span class="legend-dot" style="background:#2196f3"></span>PWM</span>';
+    boardDiagram.appendChild(legend);
+
+    highlightUsedPins();
+  }
+
+  function highlightUsedPins() {
+    const pinModes = {}; // pin -> mode
+    const pinUsage = {}; // pin -> type
+
+    nodes.forEach(function(n) {
+      const pin = (n.fieldValues.pin || '').trim();
+      if (!pin) return;
+      if (n.type === 'pinmode') pinModes[pin] = n.fieldValues.mode;
+      if (n.type === 'digwrite') pinUsage[pin] = 'output';
+      if (n.type === 'digread') pinUsage[pin] = 'input';
+      if (n.type === 'anaread') pinUsage[pin] = 'analog';
+      if (n.type === 'anawrite') pinUsage[pin] = 'pwm';
+      if (n.type === 'tone') pinUsage[pin] = 'output';
+      if (n.type === 'servo' && n.fieldValues.action === 'attach') pinUsage[pin] = 'output';
+    });
+
+    // Also infer from pinMode
+    Object.keys(pinModes).forEach(function(pin) {
+      if (!pinUsage[pin]) {
+        if (pinModes[pin] === 'OUTPUT') pinUsage[pin] = 'output';
+        else pinUsage[pin] = 'input';
+      }
+    });
+
+    const colours = { output: '#ff9800', input: '#4caf50', analog: '#ab47bc', pwm: '#2196f3' };
+
+    document.querySelectorAll('#board-diagram .board-pin').forEach(function(g) {
+      const pinId = g.dataset.pinId;
+      // Match by number: D13 -> "13", A0 -> "A0"
+      const pinNum = pinId.startsWith('D') ? pinId.substring(1) : pinId;
+      const circle = g.querySelector('circle');
+      const usage = pinUsage[pinNum] || pinUsage[pinId];
+
+      if (usage) {
+        circle.setAttribute('fill', colours[usage] || '#00bcd4');
+        circle.setAttribute('stroke', '#fff');
+        g.classList.add('board-pin-used');
+      } else {
+        circle.setAttribute('fill', '#555');
+        circle.setAttribute('stroke', '#777');
+        g.classList.remove('board-pin-used');
+      }
+    });
+  }
+
+  // Initial render
+  renderBoardDiagram();
+
+  // ======== TUTORIAL ========
+  const tutorialSteps = [
+    {
+      title: 'Welcome to ArduinoFlow',
+      html: '<p>ArduinoFlow lets you build Arduino programs visually by dragging blocks and connecting them with wires.</p>' +
+        '<p>This tutorial will walk you through the basics step by step.</p>' +
+        '<div class="tip">Click <b>Next</b> to continue, or click any dot above to jump to a step.</div>'
+    },
+    {
+      title: 'setup() and loop()',
+      html: '<p>Every Arduino program has two main parts:</p>' +
+        '<p><b><code>setup()</code></b> runs <b>once</b> when the board powers on. Use it to configure pins and initialise things.</p>' +
+        '<p><b><code>loop()</code></b> runs <b>forever</b>, repeating over and over. This is where your main program logic goes.</p>' +
+        '<div class="tip">Think of it like this:<br>setup() = "Get ready"<br>loop() = "Do this on repeat"</div>' +
+        '<p>Drag both <code>setup()</code> and <code>loop()</code> from the palette onto the canvas to start any project.</p>'
+    },
+    {
+      title: 'Dragging and Connecting',
+      html: '<p><b>Adding nodes:</b> Drag a block from the left palette onto the canvas.</p>' +
+        '<p><b>Connecting nodes:</b></p>' +
+        '<ol>' +
+        '<li>Each node has <b>ports</b> (small circles on the sides)</li>' +
+        '<li>The <b>right port</b> is the output (data/flow goes out)</li>' +
+        '<li>The <b>left port</b> is the input (data/flow comes in)</li>' +
+        '<li>Click and drag from an <b>output port</b> to an <b>input port</b> to create a wire</li>' +
+        '</ol>' +
+        '<p><b>Deleting:</b></p><ul>' +
+        '<li>Double-click a wire to remove it</li>' +
+        '<li>Click a node then press <code>Delete</code> key, or click the X button</li>' +
+        '</ul>' +
+        '<div class="tip">Wires define the order your code runs. The flow goes from top to bottom in the generated code.</div>'
+    },
+    {
+      title: 'Blink an LED (Step by Step)',
+      html: '<p>Let\'s make the built-in LED on pin 13 blink!</p>' +
+        '<ol>' +
+        '<li>Drag <code>setup()</code> onto the canvas</li>' +
+        '<li>Drag a <b>pinMode</b> node. Set pin to <code>13</code>, mode to <code>OUTPUT</code></li>' +
+        '<li>Wire <code>setup()</code> output &rarr; <code>pinMode</code> input</li>' +
+        '<li>Drag <code>loop()</code> onto the canvas</li>' +
+        '<li>Drag <b>digitalWrite</b> &mdash; pin <code>13</code>, state <code>HIGH</code></li>' +
+        '<li>Drag <b>delay</b> &mdash; set to <code>1000</code> (1 second)</li>' +
+        '<li>Drag another <b>digitalWrite</b> &mdash; pin <code>13</code>, state <code>LOW</code></li>' +
+        '<li>Drag another <b>delay</b> &mdash; <code>1000</code></li>' +
+        '<li>Wire them in chain: <code>loop()</code> &rarr; HIGH &rarr; delay &rarr; LOW &rarr; delay</li>' +
+        '<li>Click <b>Generate</b> to see the code!</li>' +
+        '</ol>' +
+        '<div class="tip">Pin 13 has a built-in LED on most Arduino boards. Look at the board diagram in the bottom-right &mdash; pin 13 should light up orange!</div>'
+    },
+    {
+      title: 'Reading a Sensor',
+      html: '<p>To read an analog sensor (like a potentiometer or light sensor):</p>' +
+        '<ol>' +
+        '<li>Drag a <b>Variable</b> node &mdash; type <code>int</code>, name <code>sensorVal</code>, value <code>0</code></li>' +
+        '<li>In <code>setup()</code>, no extra config needed for analog pins</li>' +
+        '<li>In <code>loop()</code>, drag an <b>analogRead</b> node &mdash; pin <code>A0</code>, store in <code>sensorVal</code></li>' +
+        '<li>Drag a <b>Serial.print</b> node &mdash; value <code>sensorVal</code></li>' +
+        '<li>Drag a <b>delay</b> &mdash; <code>500</code> ms</li>' +
+        '<li>Wire: <code>loop()</code> &rarr; analogRead &rarr; Serial.print &rarr; delay</li>' +
+        '</ol>' +
+        '<div class="tip"><code>analogRead()</code> returns a value from <b>0 to 1023</b>. Use the <b>map()</b> block to convert it to a different range (e.g. 0-255 for PWM).</div>' +
+        '<p><b>Digital sensors</b> (buttons, switches) use <code>digitalRead</code> which returns <code>HIGH</code> or <code>LOW</code>. Set the pin to <code>INPUT_PULLUP</code> in setup.</p>'
+    },
+    {
+      title: 'Using Variables and Conditions',
+      html: '<p><b>Variables</b> store values that can change. Drag a Variable node and set its type, name, and initial value.</p>' +
+        '<p>Variables are declared globally (at the top of the code) so they can be used in both <code>setup()</code> and <code>loop()</code>.</p>' +
+        '<p><b>if / else</b> lets your program make decisions:</p>' +
+        '<ol>' +
+        '<li>Drag an <b>if / else</b> node</li>' +
+        '<li>Click the variable buttons above the condition field to insert variable names</li>' +
+        '<li>Type the condition, e.g. <code>sensorVal > 500</code></li>' +
+        '<li>The <b>true</b> output goes to what happens when the condition is met</li>' +
+        '<li>The <b>false</b> output goes to the else branch</li>' +
+        '</ol>' +
+        '<div class="tip">Hover over <b>"operators"</b> in the condition field for a list of comparison and logic operators.</div>'
+    },
+    {
+      title: 'Servo Control',
+      html: '<p>Servos move to a specific angle (0&deg; to 180&deg;). Great for the <b>MB Vehicle</b> and <b>Actuators</b> strands.</p>' +
+        '<ol>' +
+        '<li>Drag <b>setup()</b> and <b>loop()</b> onto the canvas</li>' +
+        '<li>Drag a <b>Servo</b> node into setup &mdash; set name <code>myServo</code>, pin <code>9</code></li>' +
+        '<li>Wire <code>setup()</code> &rarr; Servo</li>' +
+        '<li>In loop, drag another <b>Servo</b> node &mdash; set angle to <code>0</code></li>' +
+        '<li>Drag a <b>delay</b> &mdash; <code>1000</code></li>' +
+        '<li>Drag another <b>Servo</b> &mdash; angle <code>90</code></li>' +
+        '<li>Drag another <b>delay</b> &mdash; <code>1000</code></li>' +
+        '<li>Wire: <code>loop()</code> &rarr; Servo(0) &rarr; delay &rarr; Servo(90) &rarr; delay</li>' +
+        '</ol>' +
+        '<div class="tip">The servo sweeps between 0&deg; and 90&deg;. Change the angles to control where it points. Use a <b>Variable</b> + <b>for loop</b> to sweep smoothly from 0 to 180.</div>'
+    },
+    {
+      title: 'Sensor + Decision (Temperature Fan)',
+      html: '<p>This is the core pattern for the <b>ESP32 Actuators</b> strand: read a sensor, make a decision, control an output.</p>' +
+        '<ol>' +
+        '<li>Drag <b>Variable</b>: type <code>int</code>, name <code>temp</code>, value <code>0</code></li>' +
+        '<li>In <code>setup()</code>: <b>pinMode</b> pin <code>5</code> as <code>OUTPUT</code> (fan)</li>' +
+        '<li>In <code>loop()</code>:</li>' +
+        '<li>&nbsp;&nbsp;<b>analogRead</b> pin <code>A0</code>, store in <code>temp</code></li>' +
+        '<li>&nbsp;&nbsp;<b>if / else</b> condition: <code>temp > 500</code></li>' +
+        '<li>&nbsp;&nbsp;True branch: <b>digitalWrite</b> pin <code>5</code> <code>HIGH</code> (fan ON)</li>' +
+        '<li>&nbsp;&nbsp;False branch: <b>digitalWrite</b> pin <code>5</code> <code>LOW</code> (fan OFF)</li>' +
+        '<li>&nbsp;&nbsp;<b>delay</b> <code>500</code></li>' +
+        '</ol>' +
+        '<div class="tip">This is exactly the pattern from your <b>FlowCode</b> design! The logic is the same &mdash; you\'re just mapping it to real hardware pins now.</div>'
+    },
+    {
+      title: 'Loops and Patterns',
+      html: '<p>Use <b>for loops</b> and <b>while loops</b> for repetition:</p>' +
+        '<p><b>For loop</b> example &mdash; fade an LED:</p>' +
+        '<ol>' +
+        '<li>Drag a <b>for loop</b> &mdash; variable <code>i</code>, from <code>0</code> to <code>255</code></li>' +
+        '<li>Wire body: <b>analogWrite</b> pin <code>9</code>, value <code>i</code> &rarr; <b>delay</b> <code>10</code></li>' +
+        '</ol>' +
+        '<p><b>While loop</b> example &mdash; wait for a button:</p>' +
+        '<ol>' +
+        '<li>Drag a <b>while loop</b> &mdash; condition <code>digitalRead(2) == HIGH</code></li>' +
+        '<li>Wire body: <b>delay</b> <code>50</code> (just wait)</li>' +
+        '</ol>' +
+        '<div class="tip"><b>for loops</b> run a set number of times. <b>while loops</b> run until a condition becomes false. Both types wire their body nodes from the output port.</div>'
+    },
+    {
+      title: 'Functions',
+      html: '<p>Use <b>Functions</b> to organise your code into reusable blocks. This matches the <b>Procedure</b> and <b>Function</b> nodes in FlowCode.</p>' +
+        '<ol>' +
+        '<li>Drag a <b>Function</b> node onto the canvas (not inside setup or loop)</li>' +
+        '<li>Name it, e.g. <code>blinkLED</code>, set parameters if needed</li>' +
+        '<li>Wire body nodes from its output port</li>' +
+        '<li>To call it, type <code>blinkLED()</code> inside your loop code</li>' +
+        '</ol>' +
+        '<div class="tip">Functions keep your code tidy. Instead of repeating the same blocks, define once and call by name.</div>'
+    },
+    {
+      title: 'The FlowCode → ArduinoFlow Workflow',
+      html: '<p>The recommended way to build projects in Computer Club:</p>' +
+        '<ol>' +
+        '<li><b>Design in FlowCode</b> &mdash; draw your logic with Variable, Input, Output, Selection, Iteration nodes</li>' +
+        '<li><b>Check the generated code</b> &mdash; switch to the MicroPython tab, read what FlowCode produces</li>' +
+        '<li><b>Rebuild in ArduinoFlow</b> &mdash; translate each FlowCode node to a hardware block:</li>' +
+        '</ol>' +
+        '<table class="pin-table">' +
+        '<tr><th>FlowCode Node</th><th>ArduinoFlow Block</th></tr>' +
+        '<tr><td>Variable</td><td>Variable</td></tr>' +
+        '<tr><td>Input</td><td>analogRead / digitalRead / Serial.read</td></tr>' +
+        '<tr><td>Output</td><td>digitalWrite / analogWrite / Serial.print</td></tr>' +
+        '<tr><td>Selection (IF)</td><td>if / else</td></tr>' +
+        '<tr><td>Iteration (LOOP)</td><td>for loop / while loop</td></tr>' +
+        '<tr><td>Procedure / Function</td><td>Function</td></tr>' +
+        '</table>' +
+        '<div class="tip">The flowchart is the constant. Whether you\'re in FlowCode or ArduinoFlow, the logic is the same &mdash; only the level of hardware detail changes.</div>'
+    },
+    {
+      title: 'ESP32 Tips',
+      html: '<p>When using the <b>ESP32</b> board (select it from the dropdown at the top of the palette):</p>' +
+        '<ul>' +
+        '<li>ESP32 has <b>many more pins</b> than Arduino Uno &mdash; check the pin reference</li>' +
+        '<li>GPIO pins can be both digital and analog (unlike Uno)</li>' +
+        '<li>Use <code>analogWrite</code> for PWM on any pin (ESP32 uses LEDC internally)</li>' +
+        '<li>Some pins are <b>input only</b>: GPIO34, 35, 36, 39</li>' +
+        '<li>For <b>MicroPython</b> projects, use FlowCode instead &mdash; its MicroPython output works directly with Thonny</li>' +
+        '<li>For <b>Arduino C</b> projects, ArduinoFlow generates code for the Arduino IDE with ESP32 board package</li>' +
+        '</ul>' +
+        '<div class="tip">In Computer Club, ESP32 projects typically start in FlowCode (MicroPython + Thonny) for sensing strands, and ArduinoFlow (C + Arduino IDE) for actuator strands that need precise timing.</div>'
+    },
+    {
+      title: 'Pin Reference',
+      html: '', // populated dynamically
+      dynamic: true
+    }
+  ];
+
+  let tutStep = 0;
+  const tutPanel = document.getElementById('tutorial-panel');
+  const tutTab = document.getElementById('tutorial-tab');
+  const tutContent = document.getElementById('tutorial-content');
+  const tutNav = document.getElementById('tutorial-nav');
+  const tutPrev = document.getElementById('tut-prev');
+  const tutNext = document.getElementById('tut-next');
+
+  function renderTutorial() {
+    // Nav dots
+    tutNav.innerHTML = '';
+    tutorialSteps.forEach(function(_, i) {
+      const dot = document.createElement('span');
+      dot.className = 'step-dot' + (i === tutStep ? ' active' : '');
+      dot.addEventListener('click', function() { tutStep = i; renderTutorial(); });
+      tutNav.appendChild(dot);
+    });
+
+    const step = tutorialSteps[tutStep];
+    let html = '<h4>' + step.title + '</h4>';
+
+    if (step.dynamic) {
+      // Pin reference
+      html += buildPinReference();
+    } else {
+      html += step.html;
+    }
+
+    tutContent.innerHTML = html;
+    tutPrev.disabled = tutStep === 0;
+    tutNext.disabled = tutStep === tutorialSteps.length - 1;
+  }
+
+  function buildPinReference() {
+    const board = boardSelect.value;
+    const layout = boardLayouts[board];
+    const b = boards[board];
+    let html = '<p>Pin layout for <b>' + layout.name + '</b>:</p>';
+
+    html += '<table class="pin-table"><tr><th>Pin</th><th>Type</th><th>Notes</th></tr>';
+
+    layout.topPins.forEach(function(p) {
+      const num = p.id.startsWith('D') ? p.id.substring(1) : p.id;
+      const isPwm = p.l.startsWith('~');
+      let notes = '';
+      if (num === '0') notes = 'Serial RX';
+      else if (num === '1') notes = 'Serial TX';
+      else if (num === '13') notes = 'Built-in LED';
+      else if (isPwm) notes = 'PWM capable';
+      html += '<tr><td>' + p.l.replace('~','') + '</td><td>Digital' + (isPwm ? '/PWM' : '') + '</td><td>' + notes + '</td></tr>';
+    });
+
+    layout.botPins.forEach(function(p) {
+      let notes = '';
+      if (p.l === 'A4') notes = 'I2C SDA';
+      else if (p.l === 'A5') notes = 'I2C SCL';
+      else if (p.l === 'VP') notes = 'Input only';
+      else if (p.l === 'VN') notes = 'Input only';
+      html += '<tr><td>' + p.l + '</td><td>Analog</td><td>' + notes + '</td></tr>';
+    });
+
+    html += '</table>';
+    html += '<div class="tip">Look at the board diagram in the bottom-right corner of the canvas. Pins you use in your code will light up in colour!</div>';
+    return html;
+  }
+
+  tutTab.addEventListener('click', function() {
+    tutPanel.classList.add('open');
+    tutTab.style.display = 'none';
+    renderTutorial();
+  });
+
+  document.getElementById('tutorial-close').addEventListener('click', function() {
+    tutPanel.classList.remove('open');
+    tutTab.style.display = 'block';
+  });
+
+  tutPrev.addEventListener('click', function() {
+    if (tutStep > 0) { tutStep--; renderTutorial(); }
+  });
+
+  tutNext.addEventListener('click', function() {
+    if (tutStep < tutorialSteps.length - 1) { tutStep++; renderTutorial(); }
+  });
+})();
+</script>
+</body>
+</html>

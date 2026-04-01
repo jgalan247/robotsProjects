@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoRa Agritech - Computer Club</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="../index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="mb-radio.html">MB Radio</a></li>
+            <li><a href="mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="solar-power.html">Solar Power</a></li>
+            <li><a href="lora-agritech.html" class="active">LoRa Agritech</a></li>
+            <li><a href="../cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="../specialist-projects.html">Specialist</a></li>
+            <li><a href="../teaching-approach.html">Approach</a></li>
+            <li><a href="../flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="../arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="../project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="strand-hero lora">
+    <div class="container">
+        <h1>&#127806; LoRa Agritech</h1>
+        <p>Long-range sensor networks for precision agriculture &mdash; from classroom to field</p>
+    </div>
+</header>
+
+<section>
+    <div class="container">
+        <h2>Overview</h2>
+        <p class="section-sub">Deploy long-range, low-power sensor nodes across a real outdoor area. LoRa (Long Range) radio transmits data from field sensors back to your internal LoRa gateway, which feeds into the shared Node-RED dashboard. This is the same technology used by commercial farms for precision agriculture.</p>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#129520; Kit List</h3>
+                <ul>
+                    <li>LoRa gateway (internal, already available)</li>
+                    <li>ESP32 + LoRa module (e.g. Heltec WiFi LoRa 32, TTGO LoRa32, or SX1276 breakout)</li>
+                    <li>Capacitive soil moisture sensor (corrosion-resistant)</li>
+                    <li>DHT22 temperature &amp; humidity sensor</li>
+                    <li>BMP280 barometric pressure sensor</li>
+                    <li>Rain gauge sensor (tipping bucket, optional)</li>
+                    <li>LDR + 10k resistor (light level)</li>
+                    <li>Breadboard and jumper wires</li>
+                    <li>Weatherproof enclosure (IP65 junction box)</li>
+                    <li>6V solar panel + TP4056 + 18650 battery (from Solar strand)</li>
+                    <li>Antenna (868MHz for UK, included with most LoRa modules)</li>
+                    <li>Raspberry Pi running Node-RED + LoRa gateway software</li>
+                    <li>Optional: solenoid valve + relay module (for irrigation)</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127891; What You Will Learn</h3>
+                <ul>
+                    <li>How LoRa radio works: long range, low power, low data rate</li>
+                    <li>LoRa vs Wi-Fi vs Bluetooth: choosing the right protocol</li>
+                    <li>LoRaWAN network architecture (nodes, gateways, applications)</li>
+                    <li>Encoding sensor data into compact LoRa packets</li>
+                    <li>Spreading factor, bandwidth, and range trade-offs</li>
+                    <li>Precision agriculture: why data-driven farming matters</li>
+                    <li>Deploying electronics outdoors: weatherproofing, power budgets</li>
+                    <li>Real-world IoT system design</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127760; Cross-Curricular Links</h3>
+                <ul>
+                    <li><strong>Science:</strong> Soil science, plant biology, weather systems, radio propagation</li>
+                    <li><strong>Maths:</strong> Signal range calculations, data rate vs range trade-offs, statistical analysis of field data</li>
+                    <li><strong>Geography:</strong> Agriculture, land use, food security, sustainability, climate impact on farming</li>
+                    <li><strong>DT:</strong> Weatherproof enclosure design, outdoor mounting, 3D printing</li>
+                    <li><strong>English:</strong> Technical reports, data-driven argument writing</li>
+                    <li><strong>Business:</strong> Agritech industry, precision farming economics, cost-benefit analysis</li>
+                    <li><strong>PSHE:</strong> Food sustainability, global food challenges, technology for good</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#128736; Key Skills</h3>
+                <ul>
+                    <li>MicroPython: LoRa library, packet encoding</li>
+                    <li>Network architecture design</li>
+                    <li>Outdoor electronics deployment</li>
+                    <li>Power budgeting for battery-powered nodes</li>
+                    <li>Long-term data collection and analysis</li>
+                    <li>Real-world problem solving</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Projects</h2>
+        <p class="section-sub">From first LoRa transmission to a full precision agriculture network.</p>
+
+        <div class="project-list">
+            <div class="project-item">
+                <h4>Project 1: LoRa Hello World</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Set up two LoRa nodes. Send a simple text message from one to the other. Measure signal strength (RSSI). Understand frequency, spreading factor, and how LoRa differs from Wi-Fi and Bluetooth.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 2: Soil Moisture Node</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Connect a capacitive soil moisture sensor to an ESP32+LoRa. Read moisture levels, encode the data, and transmit to the gateway. View the reading on Node-RED dashboard.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 3: Field Weather Station</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Add DHT22, BMP280, and LDR to the LoRa node. Transmit a multi-sensor data packet. Build dashboard panels showing temperature, humidity, pressure, and light for the outdoor location.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 4: Solar-Powered Remote Node</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Combine with the Solar Power strand. Power the LoRa sensor node entirely from a solar panel + battery. Calculate power budget: how often can you transmit and still survive overnight?</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 5: Multi-Node Farm Network</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Deploy 3+ sensor nodes at different locations (school garden, field, greenhouse). Each node has a unique ID. The dashboard shows a map view with live data from all locations. Compare microclimates.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 6: Automated Irrigation</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Link with the Actuators strand. When soil moisture drops below a threshold, trigger a solenoid valve via a relay to water the plants. The dashboard shows moisture history and irrigation events. Full sense-decide-act loop at range.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>How It Connects to Other Strands</h2>
+        <p class="section-sub">LoRa Agritech ties together skills from across the club.</p>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#128225; From MB Radio</h3>
+                <p>You already understand wireless communication, radio groups, and encoding data for transmission. LoRa takes those same concepts to a much longer range.</p>
+            </div>
+            <div class="info-box">
+                <h3>&#127777; From ESP32 Sensing</h3>
+                <p>You've already wired sensors and read data with MicroPython. Now you're sending that data over LoRa instead of Wi-Fi &mdash; same sensors, different radio.</p>
+            </div>
+            <div class="info-box">
+                <h3>&#9881; From ESP32 Actuators</h3>
+                <p>The irrigation project uses a relay and solenoid valve &mdash; the same transistor switching and control logic from the Actuators strand, triggered by remote field data.</p>
+            </div>
+            <div class="info-box">
+                <h3>&#9728; From Solar Power</h3>
+                <p>A remote field node needs off-grid power. The solar panel + battery + charge controller setup from the Solar strand keeps your LoRa node running indefinitely.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Baton Pass Checklist</h2>
+        <p class="section-sub">Before you hand over to the next group:</p>
+        <div class="info-box" style="max-width:600px">
+            <ul>
+                <li>Completed your digital project card with photos of deployed node</li>
+                <li>LoRa node transmitting data to gateway reliably</li>
+                <li>Dashboard showing live sensor readings</li>
+                <li>Wiring diagram and LoRa configuration documented</li>
+                <li>MicroPython code saved, commented, with packet format explained</li>
+                <li>Node-RED flow exported as JSON</li>
+                <li>Range test results: where does the signal reach? Where doesn't it?</li>
+                <li>Power budget notes (if solar-powered)</li>
+                <li>Weatherproofing notes for outdoor deployment</li>
+                <li>5-minute walkthrough for the next group</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="../index.html">Home</a> | <a href="../project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

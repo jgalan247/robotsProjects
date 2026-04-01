@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MB Radio Network - Computer Club</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="../index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="mb-radio.html" class="active">MB Radio</a></li>
+            <li><a href="mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="solar-power.html">Solar Power</a></li>
+            <li><a href="lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="../cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="../specialist-projects.html">Specialist</a></li>
+            <li><a href="../teaching-approach.html">Approach</a></li>
+            <li><a href="../flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="../arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="../project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="strand-hero radio">
+    <div class="container">
+        <h1>&#128225; Micro:bit Radio Network</h1>
+        <p>Micro:bit sensors &rarr; Radio &rarr; Raspberry Pi Gateway &rarr; Node-RED &rarr; Dashboard on your phone</p>
+    </div>
+</header>
+
+<section>
+    <div class="container">
+        <h2>Overview</h2>
+        <p class="section-sub">Build a wireless sensor network using Micro:bit radios. A Raspberry Pi acts as a gateway, running Node-RED to display live data on a dashboard accessible from any device on the intranet.</p>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#129520; Kit List</h3>
+                <ul>
+                    <li>BBC Micro:bit V2 (x2 minimum per group)</li>
+                    <li>Micro USB cables</li>
+                    <li>Battery packs (2xAAA) for remote Micro:bits</li>
+                    <li>Raspberry Pi 4 (gateway)</li>
+                    <li>Micro SD card (32GB, Raspberry Pi OS)</li>
+                    <li>USB-to-serial adapter (for MB-to-RPi connection)</li>
+                    <li>Wi-Fi router (for intranet)</li>
+                    <li>Power supply for Raspberry Pi</li>
+                    <li>Optional: DHT11 temperature/humidity sensor for MB</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127891; What You Will Learn</h3>
+                <ul>
+                    <li>How radio communication works (frequency, channels, groups)</li>
+                    <li>Encoding data for transmission (strings, numbers, key-value pairs)</li>
+                    <li>Serial communication between Micro:bit and Raspberry Pi</li>
+                    <li>Node-RED visual flow programming</li>
+                    <li>Building live dashboards (gauges, charts, text displays)</li>
+                    <li>Intranet networking: IP addresses, ports, HTTP</li>
+                    <li>Data logging and basic analysis</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127760; Cross-Curricular Links</h3>
+                <ul>
+                    <li><strong>Science:</strong> EM spectrum, radio waves, energy transfer</li>
+                    <li><strong>Maths:</strong> Data encoding, binary, averages, graphing</li>
+                    <li><strong>English:</strong> Technical writing (project cards, documentation)</li>
+                    <li><strong>Art:</strong> Dashboard UI design, colour theory for data display</li>
+                    <li><strong>DT:</strong> System design, iterative development</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#128736; Key Skills</h3>
+                <ul>
+                    <li>MakeCode block programming / MicroPython</li>
+                    <li>Node-RED flow design</li>
+                    <li>Debugging wireless communication</li>
+                    <li>System architecture thinking</li>
+                    <li>Teamwork and baton-passing</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Projects</h2>
+        <p class="section-sub">Progress from simple radio messages to a full sensor network with live dashboard.</p>
+
+        <div class="project-list">
+            <div class="project-item">
+                <h4>Project 1: Hello Radio</h4>
+                <span class="difficulty ks3">KS3</span>
+                <p>Send simple text messages between two Micro:bits using radio. Display received messages on the LED matrix. Learn about radio groups and channels.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 2: Sensor Broadcast</h4>
+                <span class="difficulty ks3">KS3</span>
+                <p>Read the Micro:bit's built-in sensors (temperature, light, accelerometer) and broadcast readings via radio. Receive and display on a second Micro:bit.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 3: RPi Gateway</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Connect a Micro:bit to a Raspberry Pi via USB serial. The Micro:bit receives radio data and forwards it to the Pi. Write a Python script to read serial data.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 4: Node-RED Dashboard</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Install Node-RED on the Raspberry Pi. Create flows that parse incoming serial data and display it on dashboard widgets (gauges, charts, text). Access from any device on the intranet.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 5: Multi-Sensor Network</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Deploy multiple Micro:bits around the room, each with a unique ID. The gateway distinguishes between sources and displays all data on a single dashboard with multiple panels.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Baton Pass Checklist</h2>
+        <p class="section-sub">Before you hand over to the next group, make sure you can tick off:</p>
+        <div class="info-box" style="max-width:600px">
+            <ul>
+                <li>Completed your digital project card with photos/screenshots</li>
+                <li>Working prototype (radio sending &amp; receiving)</li>
+                <li>Node-RED flow exported as JSON backup</li>
+                <li>Wiring diagram or setup photo for the next group</li>
+                <li>List of "gotchas" and how you solved them</li>
+                <li>5-minute walkthrough prepared for the next group</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="../index.html">Home</a> | <a href="../project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

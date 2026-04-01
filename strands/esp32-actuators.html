@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Actuators - Computer Club</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="../index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="mb-radio.html">MB Radio</a></li>
+            <li><a href="mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="esp32-actuators.html" class="active">ESP32 Actuators</a></li>
+            <li><a href="solar-power.html">Solar Power</a></li>
+            <li><a href="lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="../cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="../specialist-projects.html">Specialist</a></li>
+            <li><a href="../teaching-approach.html">Approach</a></li>
+            <li><a href="../flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="../arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="../project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="strand-hero actuator">
+    <div class="container">
+        <h1>&#9881; ESP32 Actuators</h1>
+        <p>Sense &rarr; Decide &rarr; Act: complete control systems with servos, fans, and relays</p>
+    </div>
+</header>
+
+<section>
+    <div class="container">
+        <h2>Overview</h2>
+        <p class="section-sub">Go beyond reading sensors. This strand adds actuators &mdash; servos, fans, relays, and LEDs &mdash; so the ESP32 can take action based on sensor data. Build systems that sense the environment, make decisions, and respond automatically.</p>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#129520; Kit List</h3>
+                <ul>
+                    <li>ESP32 development board</li>
+                    <li>Breadboard and jumper wires</li>
+                    <li>SG90 micro servo (x2)</li>
+                    <li>5V DC fan (small, brushless)</li>
+                    <li>N-channel MOSFET (e.g. IRLZ44N) or NPN transistor (TIP120)</li>
+                    <li>Relay module (5V, single channel)</li>
+                    <li>RGB LED strip (WS2812B NeoPixel, short section)</li>
+                    <li>DHT22 temperature sensor (for trigger input)</li>
+                    <li>LDR + 10k resistor (for light-triggered projects)</li>
+                    <li>External 5V power supply for servos/fan</li>
+                    <li>Diodes (1N4007) for back-EMF protection</li>
+                    <li>Resistors (220&#8486;, 1k&#8486;, 10k&#8486; assorted)</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127891; What You Will Learn</h3>
+                <ul>
+                    <li>Why microcontrollers can't power motors directly</li>
+                    <li>Transistors and MOSFETs as electronic switches</li>
+                    <li>PWM for servo angle and fan speed control</li>
+                    <li>Relay switching for mains-voltage devices (theory only)</li>
+                    <li>Control logic: thresholds, hysteresis, PID basics</li>
+                    <li>Sense-decide-act loop design</li>
+                    <li>Back-EMF protection and circuit safety</li>
+                    <li>Dashboard control: sending commands from Node-RED to ESP32</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127760; Cross-Curricular Links</h3>
+                <ul>
+                    <li><strong>Science:</strong> Circuits, energy transfer, electromagnetism, thermal regulation</li>
+                    <li><strong>Maths:</strong> Duty cycle %, angle mapping, threshold calculations</li>
+                    <li><strong>DT:</strong> Mechanical linkages, mounting servos, enclosure design</li>
+                    <li><strong>Geography:</strong> Climate control, automated greenhouses</li>
+                    <li><strong>PSHE:</strong> Smart home technology, assistive devices, accessibility</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#128736; Key Skills</h3>
+                <ul>
+                    <li>MicroPython: PWM, GPIO output control</li>
+                    <li>Circuit design with transistors/MOSFETs</li>
+                    <li>Bi-directional MQTT (subscribe to commands)</li>
+                    <li>Control system design</li>
+                    <li>Safety awareness (current limits, heat dissipation)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Projects</h2>
+        <p class="section-sub">From sweeping a servo to building an automated climate control system.</p>
+
+        <div class="project-list">
+            <div class="project-item">
+                <h4>Project 1: Servo Sweep</h4>
+                <span class="difficulty ks3">KS3</span>
+                <p>Connect a servo to the ESP32. Write MicroPython to sweep from 0&deg; to 180&deg;. Understand PWM duty cycles and angle mapping.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 2: Temperature-Triggered Fan</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Wire a DC fan through a MOSFET. Read a DHT22 sensor. When temperature exceeds a threshold, the fan turns on. Add hysteresis to prevent rapid switching.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 3: Light-Tracking Servo</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Use two LDRs mounted either side of a servo-mounted panel. The servo adjusts angle to face the brighter light source. Links to the Solar Power strand.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 4: Dashboard Remote Control</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Subscribe to MQTT topics from Node-RED. Build dashboard buttons and sliders that control servo angle and fan speed remotely from a phone.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 5: Smart Greenhouse</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Combine sensing and actuating: monitor temperature, humidity, and light. Automatically open vents (servo), run fans, and trigger LED grow lights. Full dashboard monitoring.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 6: Automated Pet Feeder</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Use a servo to open a feeding hatch on a timer or via dashboard button. Add a weight sensor to track food levels. Send alerts when food is low.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Baton Pass Checklist</h2>
+        <p class="section-sub">Before you hand over to the next group:</p>
+        <div class="info-box" style="max-width:600px">
+            <ul>
+                <li>Completed your digital project card with circuit photos</li>
+                <li>Actuator responds correctly to sensor input or dashboard commands</li>
+                <li>Circuit diagram (hand-drawn or digital)</li>
+                <li>MicroPython code saved and commented</li>
+                <li>Node-RED flow exported as JSON</li>
+                <li>Safety notes: current limits, heat, back-EMF protection</li>
+                <li>5-minute demo for the next group</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="../index.html">Home</a> | <a href="../project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

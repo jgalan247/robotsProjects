@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowCode - Visual Programming Designer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #1a1a2e; color: #e0e0e0; }
+
+  /* Palette */
+  #palette {
+    width: 210px;
+    background: #16213e;
+    padding: 15px;
+    border-right: 2px solid #0f3460;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  #palette h2 { font-size: 16px; color: #e94560; margin-bottom: 2px; text-align: center; }
+  #palette p { font-size: 11px; color: #888; text-align: center; margin-bottom: 8px; }
+  .palette-section { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
+  .palette-node {
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: grab;
+    font-weight: 600;
+    font-size: 12px;
+    text-align: center;
+    user-select: none;
+    border: 2px solid transparent;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .palette-node:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+  .palette-node:active { cursor: grabbing; }
+  .palette-node.variable   { background: #0a8754; border-color: #0ead69; }
+  .palette-node.input      { background: #2196F3; border-color: #64B5F6; }
+  .palette-node.output     { background: #FF9800; border-color: #FFB74D; color: #1a1a2e; }
+  .palette-node.selection  { background: #c4a000; border-color: #e6c619; color: #1a1a2e; }
+  .palette-node.iteration  { background: #6a0dad; border-color: #9b59b6; }
+  .palette-node.procedure  { background: #e94560; border-color: #ff6b81; }
+  .palette-node.function   { background: #00897B; border-color: #4DB6AC; }
+  .palette-node.call       { background: #7B1FA2; border-color: #BA68C8; }
+
+  /* Canvas */
+  #canvas-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #1a1a2e;
+    background-image: radial-gradient(circle, #2a2a4a 1px, transparent 1px);
+    background-size: 25px 25px;
+  }
+  #canvas { width: 100%; height: 100%; position: relative; }
+  #wires-svg {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+  #wires-svg path { pointer-events: stroke; cursor: pointer; }
+  #wires-svg path:hover { stroke-width: 4; }
+
+  /* Nodes on canvas */
+  .canvas-node {
+    position: absolute;
+    min-width: 180px;
+    border-radius: 10px;
+    padding: 0;
+    cursor: move;
+    z-index: 2;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    user-select: none;
+    transition: box-shadow 0.15s;
+  }
+  .canvas-node:hover { box-shadow: 0 6px 25px rgba(0,0,0,0.5); }
+  .canvas-node.selected { outline: 2px solid #fff; outline-offset: 2px; }
+  .canvas-node .node-header {
+    padding: 8px 12px;
+    border-radius: 10px 10px 0 0;
+    font-weight: 700;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .canvas-node .node-body {
+    padding: 10px 12px;
+    background: #1e1e3a;
+    border-radius: 0 0 10px 10px;
+    font-size: 12px;
+  }
+  .canvas-node .node-body label { display: block; margin-bottom: 3px; color: #aaa; font-size: 11px; }
+  .canvas-node .node-body input,
+  .canvas-node .node-body select,
+  .canvas-node .node-body textarea {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    background: #12122a;
+    color: #e0e0e0;
+    font-size: 12px;
+    margin-bottom: 6px;
+    font-family: inherit;
+  }
+  .canvas-node .node-body textarea { resize: vertical; min-height: 32px; }
+  .canvas-node .node-body input:focus,
+  .canvas-node .node-body select:focus,
+  .canvas-node .node-body textarea:focus { outline: none; border-color: #e94560; }
+
+  .canvas-node .node-comment textarea {
+    font-style: italic;
+    color: #8899aa;
+    background: #0d1525;
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+
+  .node-delete { cursor: pointer; opacity: 0.6; font-size: 14px; }
+  .node-delete:hover { opacity: 1; }
+
+  /* Toggle expand/collapse */
+  .node-toggle {
+    cursor: pointer; opacity: 0.6; font-size: 13px; margin-right: 6px;
+    transition: transform 0.2s;
+  }
+  .node-toggle:hover { opacity: 1; }
+  .node-toggle.collapsed { transform: rotate(-90deg); }
+  .canvas-node .node-fields { }
+  .canvas-node.collapsed .node-fields { display: none; }
+  .canvas-node.collapsed .node-body { padding: 6px 12px; }
+
+  /* Ports */
+  .port {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #555;
+    border: 2px solid #888;
+    position: absolute;
+    cursor: crosshair;
+    z-index: 3;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .port:hover { background: #e94560; transform: scale(1.3); }
+  .port.input { left: -7px; }
+  .port.output { right: -7px; }
+
+  /* Port labels */
+  .port-label {
+    position: absolute;
+    font-size: 9px;
+    color: #888;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .port-label.output-label { right: 12px; }
+  .port-label.input-label { left: 12px; }
+
+  /* Variable helper buttons + tooltip */
+  .var-helper { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; align-items: center; }
+  .var-btn {
+    padding: 2px 8px; border-radius: 4px; border: 1px solid #0ead69;
+    background: #0a8754; color: #fff; font-size: 11px; cursor: pointer;
+    font-family: 'Courier New', monospace;
+  }
+  .var-btn:hover { background: #0ead69; }
+  .var-helper-empty { font-size: 10px; color: #e94560; font-style: italic; }
+  .op-tip {
+    position: relative; display: inline-block; margin-left: auto;
+    font-size: 11px; color: #64B5F6; cursor: help;
+    border-bottom: 1px dashed #64B5F6;
+  }
+  .op-tip .op-tip-content {
+    display: none; position: absolute; bottom: 100%; right: 0;
+    background: #0d1b2a; border: 1px solid #0f3460; border-radius: 6px;
+    padding: 8px 10px; width: 200px; z-index: 10;
+    font-size: 11px; color: #ccc; line-height: 1.5;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .op-tip:hover .op-tip-content { display: block; }
+
+  /* Node type header colours */
+  .canvas-node.variable  .node-header { background: #0a8754; }
+  .canvas-node.input     .node-header { background: #2196F3; }
+  .canvas-node.output    .node-header { background: #FF9800; color: #1a1a2e; }
+  .canvas-node.selection .node-header { background: #c4a000; color: #1a1a2e; }
+  .canvas-node.iteration .node-header { background: #6a0dad; }
+  .canvas-node.procedure .node-header { background: #e94560; }
+  .canvas-node.function  .node-header { background: #00897B; }
+  .canvas-node.call      .node-header { background: #7B1FA2; }
+
+  /* Code panel */
+  #code-panel {
+    width: 300px;
+    background: #16213e;
+    border-left: 2px solid #0f3460;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  #code-panel h2 { font-size: 16px; color: #e94560; padding: 15px; text-align: center; }
+  #code-tabs { display: flex; border-bottom: 1px solid #0f3460; }
+  .code-tab {
+    flex: 1; padding: 8px; text-align: center;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    background: transparent; border: none; color: #888;
+    border-bottom: 2px solid transparent;
+  }
+  .code-tab.active { color: #e94560; border-bottom-color: #e94560; }
+  #code-output {
+    flex: 1; padding: 15px; overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 12px; line-height: 1.6;
+    white-space: pre-wrap;
+    color: #a8e6cf; background: #0d1b2a;
+    margin: 10px; border-radius: 8px;
+  }
+  #btn-bar { padding: 10px; display: flex; gap: 8px; }
+  #btn-bar button {
+    flex: 1; padding: 8px; border: none; border-radius: 6px;
+    cursor: pointer; font-weight: 600; font-size: 12px;
+    transition: background 0.15s;
+  }
+  #btn-copy { background: #1565C0; color: #fff; }
+  #btn-copy:hover { background: #1976D2; }
+  #btn-clear { background: #e94560; color: #fff; }
+  #btn-clear:hover { background: #ff6b81; }
+
+  #temp-wire { stroke: #e94560; stroke-width: 2; stroke-dasharray: 8 4; fill: none; }
+
+  /* Debugger */
+  #debug-panel {
+    border-top: 2px solid #0f3460;
+    display: flex; flex-direction: column;
+    max-height: 45%;
+  }
+  #debug-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: #0f3460;
+  }
+  #debug-header h3 { font-size: 12px; color: #00bcd4; }
+  #debug-buttons { display: flex; gap: 6px; }
+  #debug-buttons button {
+    padding: 5px 12px; border: none; border-radius: 4px;
+    cursor: pointer; font-weight: 600; font-size: 11px;
+    transition: background 0.15s;
+  }
+  #btn-step { background: #00bcd4; color: #1a1a2e; }
+  #btn-step:hover { background: #26c6da; }
+  #btn-run { background: #0a8754; color: #fff; }
+  #btn-run:hover { background: #0ead69; }
+  #btn-reset { background: #455A64; color: #fff; }
+  #btn-reset:hover { background: #607D8B; }
+  #btn-step:disabled, #btn-run:disabled { opacity: 0.4; cursor: default; }
+
+  #debug-vars {
+    padding: 8px 12px; font-size: 11px;
+    font-family: 'Courier New', monospace;
+    background: #0d1b2a; margin: 6px 10px; border-radius: 6px;
+    max-height: 80px; overflow-y: auto;
+  }
+  #debug-vars .var-row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid #1a2a4a; }
+  #debug-vars .var-name { color: #0ead69; }
+  #debug-vars .var-val { color: #ffab19; }
+  #debug-vars .empty-msg { color: #555; font-style: italic; }
+
+  #debug-console {
+    flex: 1; padding: 8px 12px; font-size: 11px;
+    font-family: 'Courier New', monospace;
+    background: #0a0a1a; margin: 0 10px 8px; border-radius: 6px;
+    overflow-y: auto; min-height: 50px; max-height: 120px;
+    color: #a8e6cf; line-height: 1.5;
+  }
+  #debug-console .output-line { color: #a8e6cf; }
+  #debug-console .input-line { color: #64B5F6; }
+  #debug-console .step-line { color: #555; font-style: italic; }
+  #debug-console .error-line { color: #e94560; }
+
+  /* Node highlighting during debug */
+  .canvas-node.debug-active {
+    outline: 3px solid #00bcd4 !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 20px rgba(0,188,212,0.4) !important;
+  }
+  .canvas-node.debug-done {
+    outline: 2px solid #0a8754 !important;
+    outline-offset: 2px;
+    opacity: 0.8;
+  }
+
+  /* Input prompt overlay */
+  #debug-input-overlay {
+    display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6); z-index: 20;
+    justify-content: center; align-items: center;
+  }
+  #debug-input-overlay.show { display: flex; }
+  #debug-input-box {
+    background: #16213e; border: 2px solid #00bcd4; border-radius: 10px;
+    padding: 20px; min-width: 300px; text-align: center;
+  }
+  #debug-input-box p { color: #ccc; font-size: 13px; margin-bottom: 10px; }
+  #debug-input-box input {
+    width: 100%; padding: 8px 12px; border: 1px solid #333;
+    border-radius: 6px; background: #0d1b2a; color: #e0e0e0;
+    font-size: 14px; font-family: 'Courier New', monospace;
+    text-align: center; margin-bottom: 10px;
+  }
+  #debug-input-box input:focus { outline: none; border-color: #00bcd4; }
+  #debug-input-box button {
+    padding: 8px 24px; border: none; border-radius: 6px;
+    background: #00bcd4; color: #1a1a2e; font-weight: 700;
+    font-size: 12px; cursor: pointer;
+  }
+  #debug-input-box button:hover { background: #26c6da; }
+</style>
+</head>
+<body>
+
+<!-- Palette -->
+<div id="palette">
+  <h2>FlowCode</h2>
+  <p>Drag nodes onto the canvas to design your program</p>
+
+  <div class="palette-section">Data</div>
+  <div class="palette-node variable" draggable="true" data-type="variable">Variable</div>
+  <div class="palette-node input" draggable="true" data-type="input">Input</div>
+  <div class="palette-node output" draggable="true" data-type="output">Output</div>
+
+  <div class="palette-section">Control Flow</div>
+  <div class="palette-node selection" draggable="true" data-type="selection">Selection (IF)</div>
+  <div class="palette-node iteration" draggable="true" data-type="iteration">Iteration (LOOP)</div>
+
+  <div class="palette-section">Subroutines</div>
+  <div class="palette-node procedure" draggable="true" data-type="procedure">Procedure</div>
+  <div class="palette-node function" draggable="true" data-type="function">Function</div>
+  <div class="palette-node call" draggable="true" data-type="call">Call Subroutine</div>
+</div>
+
+<!-- Canvas -->
+<div id="canvas-container">
+  <div id="canvas">
+    <svg id="wires-svg">
+      <path id="temp-wire" d="" />
+    </svg>
+  </div>
+</div>
+
+<!-- Code Panel -->
+<div id="code-panel">
+  <h2>Generated Code</h2>
+  <div id="code-tabs">
+    <button class="code-tab active" data-lang="pseudo">Pseudocode</button>
+    <button class="code-tab" data-lang="python">Python</button>
+    <button class="code-tab" data-lang="micropython">MicroPython</button>
+  </div>
+  <div id="code-output">Drag nodes onto the canvas, connect them, and click Generate to see your program design.</div>
+  <div id="btn-bar">
+    <button id="btn-copy">Copy</button>
+    <button id="btn-clear">Clear All</button>
+  </div>
+
+  <!-- Debugger Panel -->
+  <div id="debug-panel">
+    <div id="debug-header">
+      <h3>Step-Through Debugger</h3>
+      <div id="debug-buttons">
+        <button id="btn-step">Step</button>
+        <button id="btn-run">Run All</button>
+        <button id="btn-reset">Reset</button>
+      </div>
+    </div>
+    <div id="debug-vars"><span class="empty-msg">No variables yet</span></div>
+    <div id="debug-console"><span class="step-line">Press Step to begin execution...</span></div>
+  </div>
+</div>
+
+<!-- Input prompt overlay -->
+<div id="debug-input-overlay">
+  <div id="debug-input-box">
+    <p id="debug-input-prompt">Enter a value:</p>
+    <input type="text" id="debug-input-field" autocomplete="off">
+    <button id="debug-input-submit">Submit</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  let nodes = [];
+  let wires = [];
+  let nextId = 1;
+  let selectedNode = null;
+  let currentLang = 'pseudo';
+  let dragInfo = null;
+  let wireInfo = null;
+
+  const canvas = document.getElementById('canvas');
+  const canvasContainer = document.getElementById('canvas-container');
+  const svgEl = document.getElementById('wires-svg');
+  const tempWire = document.getElementById('temp-wire');
+  const codeOutput = document.getElementById('code-output');
+
+  // ---- Node Templates ----
+  function getNodeConfig(type) {
+    switch(type) {
+      case 'variable':
+        return {
+          label: 'Variable',
+          fields: [
+            { key: 'name', label: 'Variable Name', type: 'text', value: 'x' },
+            { key: 'dataType', label: 'Data Type', type: 'select', options: ['Integer', 'Real', 'String', 'Boolean'], value: 'Integer' },
+            { key: 'value', label: 'Initial Value', type: 'text', value: '0' }
+          ],
+          inputs: 0, outputs: 1
+        };
+      case 'input':
+        return {
+          label: 'Input',
+          fields: [
+            { key: 'prompt', label: 'Prompt Message', type: 'text', value: 'Enter a value' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'output':
+        return {
+          label: 'Output',
+          fields: [
+            { key: 'message', label: 'Label Text', type: 'text', value: '' }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'selection':
+        return {
+          label: 'Selection (IF)',
+          fields: [
+            { key: 'condition', label: 'Condition', type: 'text', value: '', hasVarHelper: true }
+          ],
+          inputs: 1, outputs: 2, outputLabels: ['True', 'False']
+        };
+      case 'iteration':
+        return {
+          label: 'Iteration (LOOP)',
+          fields: [
+            { key: 'loopType', label: 'Type', type: 'select', options: ['FOR', 'WHILE'], value: 'FOR' },
+            { key: 'variable', label: 'Counter Variable (FOR)', type: 'text', value: 'i' },
+            { key: 'rangeStart', label: 'From (FOR)', type: 'text', value: '0' },
+            { key: 'rangeEnd', label: 'To (FOR)', type: 'text', value: '10' },
+            { key: 'condition', label: 'Condition (WHILE)', type: 'text', value: '', hasVarHelper: true }
+          ],
+          inputs: 1, outputs: 1
+        };
+      case 'procedure':
+        return {
+          label: 'Procedure',
+          fields: [
+            { key: 'name', label: 'Procedure Name', type: 'text', value: 'myProcedure' },
+            { key: 'params', label: 'Parameters', type: 'text', value: '' }
+          ],
+          inputs: 0, outputs: 1
+        };
+      case 'function':
+        return {
+          label: 'Function',
+          fields: [
+            { key: 'name', label: 'Function Name', type: 'text', value: 'myFunction' },
+            { key: 'params', label: 'Parameters', type: 'text', value: '' },
+            { key: 'returnVal', label: 'Return Value', type: 'text', value: 'result' }
+          ],
+          inputs: 0, outputs: 1
+        };
+      case 'call':
+        return {
+          label: 'Call Subroutine',
+          fields: [
+            { key: 'name', label: 'Subroutine Name', type: 'text', value: '' },
+            { key: 'args', label: 'Arguments', type: 'text', value: '' }
+          ],
+          inputs: 1, outputs: 1
+        };
+    }
+  }
+
+  // ---- Create Canvas Node ----
+  function createNode(type, x, y) {
+    const config = getNodeConfig(type);
+    const id = nextId++;
+    const nodeData = { id, type, x, y, config, fieldValues: {}, comment: '', collapsed: false };
+    config.fields.forEach(f => { nodeData.fieldValues[f.key] = f.value; });
+    nodes.push(nodeData);
+    renderNode(nodeData);
+    generateCode();
+    return nodeData;
+  }
+
+  function renderNode(nd) {
+    const existing = document.getElementById('node-' + nd.id);
+    if (existing) existing.remove();
+
+    const el = document.createElement('div');
+    el.className = 'canvas-node ' + nd.type;
+    el.id = 'node-' + nd.id;
+    el.style.left = nd.x + 'px';
+    el.style.top = nd.y + 'px';
+    el.dataset.nodeId = nd.id;
+
+    // Header with toggle and delete
+    const header = document.createElement('div');
+    header.className = 'node-header';
+    const toggle = document.createElement('span');
+    toggle.className = 'node-toggle' + (nd.collapsed ? ' collapsed' : '');
+    toggle.textContent = '\u25BC';
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      nd.collapsed = !nd.collapsed;
+      el.classList.toggle('collapsed', nd.collapsed);
+      toggle.classList.toggle('collapsed', nd.collapsed);
+      renderWires();
+    });
+    header.appendChild(toggle);
+    const headerLabel = document.createElement('span');
+    headerLabel.textContent = nd.config.label;
+    headerLabel.style.flex = '1';
+    header.appendChild(headerLabel);
+    const del = document.createElement('span');
+    del.className = 'node-delete';
+    del.textContent = '\u2715';
+    del.addEventListener('click', function(e) { e.stopPropagation(); deleteNode(nd.id); });
+    header.appendChild(del);
+    el.appendChild(header);
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'node-body';
+
+    // Comment first (always visible)
+    const commentLbl = document.createElement('label');
+    commentLbl.textContent = 'Design Comment';
+    body.appendChild(commentLbl);
+    const commentTa = document.createElement('textarea');
+    commentTa.rows = 2;
+    commentTa.placeholder = 'Why is this here? What does it do?';
+    commentTa.value = nd.comment;
+    commentTa.addEventListener('input', function() {
+      nd.comment = this.value;
+      generateCode();
+    });
+    commentTa.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+    body.appendChild(commentTa);
+
+    // Fields wrapper (collapsible)
+    const fieldsDiv = document.createElement('div');
+    fieldsDiv.className = 'node-fields';
+
+    nd.config.fields.forEach(function(f) {
+      const lbl = document.createElement('label');
+      lbl.textContent = f.label;
+      fieldsDiv.appendChild(lbl);
+
+      let input;
+      if (f.type === 'select') {
+        input = document.createElement('select');
+        f.options.forEach(function(opt) {
+          const o = document.createElement('option');
+          o.value = opt; o.textContent = opt;
+          if (opt === nd.fieldValues[f.key]) o.selected = true;
+          input.appendChild(o);
+        });
+      } else {
+        input = document.createElement('input');
+        input.type = 'text';
+        input.value = nd.fieldValues[f.key];
+      }
+      input.dataset.fieldKey = f.key;
+      input.addEventListener('input', function() {
+        nd.fieldValues[f.key] = this.value;
+        generateCode();
+      });
+      input.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+
+      // Variable helper: clickable var buttons + operators tooltip
+      if (f.hasVarHelper) {
+        const helperDiv = document.createElement('div');
+        helperDiv.className = 'var-helper';
+        helperDiv.dataset.nodeId = nd.id;
+        helperDiv.dataset.fieldKey = f.key;
+
+        const tip = document.createElement('span');
+        tip.className = 'op-tip';
+        tip.textContent = 'operators';
+        const tipContent = document.createElement('span');
+        tipContent.className = 'op-tip-content';
+        tipContent.innerHTML = '<b>Comparison:</b><br>== &nbsp;equal to<br>!= &nbsp;not equal to<br>&gt; &nbsp;greater than<br>&lt; &nbsp;less than<br>&gt;= &nbsp;greater or equal<br>&lt;= &nbsp;less or equal<br><br><b>Logic:</b><br>AND &nbsp; OR &nbsp; NOT';
+        tip.appendChild(tipContent);
+        tip.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+        helperDiv.appendChild(tip);
+
+        fieldsDiv.appendChild(helperDiv);
+        fieldsDiv.appendChild(input);
+      } else {
+        fieldsDiv.appendChild(input);
+      }
+    });
+
+    body.appendChild(fieldsDiv);
+    el.appendChild(body);
+
+    // Apply collapsed state
+    if (nd.collapsed) el.classList.add('collapsed');
+
+    // Calculate port vertical positions based on node height
+    // We need to wait for render, so use estimates
+    const headerH = 34;
+    const fieldCount = nd.config.fields.length;
+    const bodyH = fieldCount * 48 + 80; // rough estimate including comment
+    const totalH = headerH + bodyH;
+    const midY = totalH / 2;
+
+    // Input ports
+    for (let i = 0; i < nd.config.inputs; i++) {
+      const port = document.createElement('div');
+      port.className = 'port input';
+      port.dataset.nodeId = nd.id;
+      port.dataset.portType = 'input';
+      port.dataset.portIndex = i;
+      port.style.top = midY + 'px';
+      el.appendChild(port);
+    }
+
+    // Output ports
+    const numOutputs = nd.config.outputs;
+    for (let i = 0; i < numOutputs; i++) {
+      const port = document.createElement('div');
+      port.className = 'port output';
+      port.dataset.nodeId = nd.id;
+      port.dataset.portType = 'output';
+      port.dataset.portIndex = i;
+      if (numOutputs === 1) {
+        port.style.top = midY + 'px';
+      } else {
+        port.style.top = (midY - 15 + i * 30) + 'px';
+      }
+      el.appendChild(port);
+
+      // Output port labels for selection
+      if (nd.config.outputLabels && nd.config.outputLabels[i]) {
+        const lbl = document.createElement('span');
+        lbl.className = 'port-label output-label';
+        lbl.textContent = nd.config.outputLabels[i];
+        lbl.style.top = (numOutputs === 1 ? midY - 4 : midY - 19 + i * 30) + 'px';
+        el.appendChild(lbl);
+      }
+    }
+
+    // Node drag
+    el.addEventListener('mousedown', function(e) {
+      if (e.target.classList.contains('port')) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+      e.preventDefault();
+      selectedNode = nd;
+      document.querySelectorAll('.canvas-node').forEach(n => n.classList.remove('selected'));
+      el.classList.add('selected');
+      const rect = canvasContainer.getBoundingClientRect();
+      dragInfo = {
+        node: nd, el: el,
+        offsetX: e.clientX - rect.left - nd.x,
+        offsetY: e.clientY - rect.top - nd.y
+      };
+    });
+
+    canvas.appendChild(el);
+  }
+
+  // Update variable helper buttons to show which variables are wired in
+  function refreshVarHelpers() {
+    document.querySelectorAll('.var-helper').forEach(function(helperDiv) {
+      const nodeId = parseInt(helperDiv.dataset.nodeId);
+      const fieldKey = helperDiv.dataset.fieldKey;
+      // Remove old var buttons (keep the tooltip)
+      helperDiv.querySelectorAll('.var-btn, .var-helper-empty').forEach(function(el) { el.remove(); });
+
+      const linkedVars = getLinkedVarNames(nodeId);
+      if (linkedVars.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'var-helper-empty';
+        empty.textContent = 'Wire variables in';
+        helperDiv.insertBefore(empty, helperDiv.firstChild);
+      } else {
+        // Find the input field for this helper
+        const nodeEl = document.getElementById('node-' + nodeId);
+        const inputField = nodeEl ? nodeEl.querySelector('[data-field-key="' + fieldKey + '"]') : null;
+        linkedVars.forEach(function(varName) {
+          const btn = document.createElement('button');
+          btn.className = 'var-btn';
+          btn.textContent = varName;
+          btn.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (inputField) {
+              // Insert variable name at cursor or append
+              const start = inputField.selectionStart;
+              const end = inputField.selectionEnd;
+              const val = inputField.value;
+              inputField.value = val.substring(0, start) + varName + val.substring(end);
+              inputField.focus();
+              inputField.selectionStart = inputField.selectionEnd = start + varName.length;
+              // Update data
+              const nd = nodes.find(n => n.id === nodeId);
+              if (nd) { nd.fieldValues[fieldKey] = inputField.value; generateCode(); }
+            }
+          });
+          helperDiv.insertBefore(btn, helperDiv.querySelector('.op-tip'));
+        });
+      }
+    });
+  }
+
+  function deleteNode(id) {
+    nodes = nodes.filter(n => n.id !== id);
+    wires = wires.filter(w => w.from.nodeId !== id && w.to.nodeId !== id);
+    const el = document.getElementById('node-' + id);
+    if (el) el.remove();
+    renderWires();
+    generateCode();
+  }
+
+  // ---- Wire Drawing ----
+  function getPortPos(nodeId, portType, portIndex) {
+    const el = document.getElementById('node-' + nodeId);
+    if (!el) return { x: 0, y: 0 };
+    const ports = el.querySelectorAll('.port.' + portType);
+    const port = ports[portIndex];
+    if (!port) return { x: 0, y: 0 };
+    const rect = port.getBoundingClientRect();
+    const containerRect = canvasContainer.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2 - containerRect.left,
+      y: rect.top + rect.height / 2 - containerRect.top
+    };
+  }
+
+  function wirePath(x1, y1, x2, y2) {
+    const dx = Math.abs(x2 - x1) * 0.5;
+    return 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + y1 + ', ' + (x2 - dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+  }
+
+  function renderWires() {
+    svgEl.querySelectorAll('path:not(#temp-wire)').forEach(p => p.remove());
+    wires.forEach(function(w, idx) {
+      const from = getPortPos(w.from.nodeId, 'output', w.from.portIndex);
+      const to = getPortPos(w.to.nodeId, 'input', w.to.portIndex);
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', wirePath(from.x, from.y, to.x, to.y));
+      path.setAttribute('stroke', '#e94560');
+      path.setAttribute('stroke-width', '2.5');
+      path.setAttribute('fill', 'none');
+      path.dataset.wireIndex = idx;
+      path.addEventListener('dblclick', function() {
+        wires.splice(idx, 1);
+        renderWires();
+        generateCode();
+      });
+      svgEl.appendChild(path);
+    });
+    refreshVarHelpers();
+  }
+
+  // ---- Port events (wire creation) ----
+  canvas.addEventListener('mousedown', function(e) {
+    if (!e.target.classList.contains('port')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const portType = e.target.dataset.portType;
+    if (portType !== 'output') return;
+    const containerRect = canvasContainer.getBoundingClientRect();
+    wireInfo = {
+      fromNodeId: parseInt(e.target.dataset.nodeId),
+      fromPortIndex: parseInt(e.target.dataset.portIndex),
+      startX: e.clientX - containerRect.left,
+      startY: e.clientY - containerRect.top
+    };
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    const containerRect = canvasContainer.getBoundingClientRect();
+    if (dragInfo) {
+      const nx = e.clientX - containerRect.left - dragInfo.offsetX;
+      const ny = e.clientY - containerRect.top - dragInfo.offsetY;
+      dragInfo.node.x = Math.max(0, nx);
+      dragInfo.node.y = Math.max(0, ny);
+      dragInfo.el.style.left = dragInfo.node.x + 'px';
+      dragInfo.el.style.top = dragInfo.node.y + 'px';
+      renderWires();
+    }
+    if (wireInfo) {
+      const mx = e.clientX - containerRect.left;
+      const my = e.clientY - containerRect.top;
+      tempWire.setAttribute('d', wirePath(wireInfo.startX, wireInfo.startY, mx, my));
+    }
+  });
+
+  document.addEventListener('mouseup', function(e) {
+    if (dragInfo) { dragInfo = null; }
+    if (wireInfo) {
+      tempWire.setAttribute('d', '');
+      const target = e.target;
+      if (target.classList.contains('port') && target.dataset.portType === 'input') {
+        const toNodeId = parseInt(target.dataset.nodeId);
+        const toPortIndex = parseInt(target.dataset.portIndex);
+        if (toNodeId !== wireInfo.fromNodeId) {
+          const dup = wires.some(w =>
+            w.from.nodeId === wireInfo.fromNodeId &&
+            w.from.portIndex === wireInfo.fromPortIndex &&
+            w.to.nodeId === toNodeId &&
+            w.to.portIndex === toPortIndex
+          );
+          if (!dup) {
+            wires.push({
+              from: { nodeId: wireInfo.fromNodeId, portIndex: wireInfo.fromPortIndex },
+              to: { nodeId: toNodeId, portIndex: toPortIndex }
+            });
+            renderWires();
+            generateCode();
+          }
+        }
+      }
+      wireInfo = null;
+    }
+  });
+
+  // ---- Palette Drag & Drop ----
+  document.querySelectorAll('.palette-node').forEach(function(pn) {
+    pn.addEventListener('dragstart', function(e) {
+      e.dataTransfer.setData('nodeType', pn.dataset.type);
+    });
+  });
+
+  canvasContainer.addEventListener('dragover', function(e) { e.preventDefault(); });
+  canvasContainer.addEventListener('drop', function(e) {
+    e.preventDefault();
+    const type = e.dataTransfer.getData('nodeType');
+    if (!type) return;
+    const rect = canvasContainer.getBoundingClientRect();
+    createNode(type, Math.max(0, e.clientX - rect.left - 90), Math.max(0, e.clientY - rect.top - 20));
+  });
+
+  canvasContainer.addEventListener('click', function(e) {
+    if (e.target === canvas || e.target === canvasContainer || e.target === svgEl) {
+      selectedNode = null;
+      document.querySelectorAll('.canvas-node').forEach(n => n.classList.remove('selected'));
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Delete' && selectedNode && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+      deleteNode(selectedNode.id);
+      selectedNode = null;
+    }
+  });
+
+  // ---- Code Generation ----
+  function getNodeById(id) { return nodes.find(n => n.id === id); }
+
+  function getOutgoing(nodeId, portIndex) {
+    return wires
+      .filter(w => w.from.nodeId === nodeId && w.from.portIndex === portIndex)
+      .map(w => getNodeById(w.to.nodeId))
+      .filter(Boolean);
+  }
+
+  // Get nodes wired INTO this node's input port
+  function getIncoming(nodeId, portIndex) {
+    return wires
+      .filter(w => w.to.nodeId === nodeId && w.to.portIndex === (portIndex || 0))
+      .map(w => getNodeById(w.from.nodeId))
+      .filter(Boolean);
+  }
+
+  // Walk back through the wire chain to find the variable flowing into this node.
+  // If the direct incoming node is a Variable, use its name.
+  // Otherwise, keep tracing back through the chain until a Variable is found.
+  function getLinkedVarNames(nodeId, visited) {
+    if (!visited) visited = new Set();
+    if (visited.has(nodeId)) return [];
+    visited.add(nodeId);
+
+    const names = [];
+    const incoming = getIncoming(nodeId);
+    incoming.forEach(function(n) {
+      if (n.type === 'variable') {
+        names.push(n.fieldValues.name.trim());
+      } else if (n.type === 'input') {
+        // Input node passes through whichever variable it stores into
+        const inputVar = getLinkedVarNames(n.id, visited);
+        if (inputVar.length > 0) {
+          names.push.apply(names, inputVar);
+        } else if (n.fieldValues.variable.trim()) {
+          names.push(n.fieldValues.variable.trim());
+        }
+      } else if (n.type === 'call') {
+        // Call node passes through its assignTo variable
+        const callLinked = getLinkedVarNames(n.id, visited);
+        if (callLinked.length > 0) {
+          names.push.apply(names, callLinked);
+        } else if (n.fieldValues.assignTo.trim()) {
+          names.push(n.fieldValues.assignTo.trim());
+        }
+      } else {
+        // For any other node, trace further back
+        const upstream = getLinkedVarNames(n.id, visited);
+        names.push.apply(names, upstream);
+      }
+    });
+    return names;
+  }
+
+  // Resolve what variable name a node should use:
+  // Traces back through the wire chain to find the flowing variable.
+  // Falls back to the typed field value if nothing is wired.
+  function resolveVar(nodeId, fallbackField) {
+    const linked = getLinkedVarNames(nodeId);
+    if (linked.length > 0) return linked[0];
+    return fallbackField ? fallbackField.trim() : '';
+  }
+
+  function getRoots() {
+    const hasIncoming = new Set();
+    wires.forEach(w => hasIncoming.add(w.to.nodeId));
+    return nodes.filter(n => !hasIncoming.has(n.id));
+  }
+
+  // Separate variables (always at top), subroutine definitions, and main flow
+  function categoriseRoots(roots) {
+    const variables = [];
+    const subroutines = []; // procedures and functions
+    const mainFlow = [];
+    roots.forEach(function(n) {
+      if (n.type === 'variable') variables.push(n);
+      else if (n.type === 'procedure' || n.type === 'function') subroutines.push(n);
+      else mainFlow.push(n);
+    });
+    return { variables, subroutines, mainFlow };
+  }
+
+  function commentLine(text, lang) {
+    if (!text) return '';
+    const lines = text.split('\n');
+    if (lang === 'python') {
+      return lines.map(l => '# ' + l).join('\n') + '\n';
+    }
+    return lines.map(l => '// ' + l).join('\n') + '\n';
+  }
+
+  // ---- Pseudocode Generator ----
+  function genPseudo(node, indent, visited) {
+    if (!node || visited.has(node.id)) return '';
+    visited.add(node.id);
+    const pad = '  '.repeat(indent);
+    let code = '';
+
+    // Comment
+    if (node.comment) {
+      code += pad + commentLine(node.comment, 'pseudo').split('\n').join('\n' + pad).replace(/\s+$/, '') + '\n';
+    }
+
+    switch(node.type) {
+      case 'variable':
+        code += pad + 'DECLARE ' + node.fieldValues.name + ' AS ' + node.fieldValues.dataType + '\n';
+        code += pad + 'SET ' + node.fieldValues.name + ' \u2190 ' + node.fieldValues.value + '\n';
+        return code; // Variables are declarations only — do not follow output wires
+
+      case 'input': {
+        const varName = resolveVar(node.id, '');
+        if (node.fieldValues.prompt) {
+          code += pad + 'OUTPUT "' + node.fieldValues.prompt + '"\n';
+        }
+        code += pad + 'INPUT ' + (varName || '???') + '\n';
+        break;
+      }
+
+      case 'output': {
+        const varName = resolveVar(node.id, '');
+        if (node.fieldValues.message) {
+          code += pad + 'OUTPUT "' + node.fieldValues.message + '"' + (varName ? ', ' + varName : '') + '\n';
+        } else {
+          code += pad + 'OUTPUT ' + (varName || '???') + '\n';
+        }
+        break;
+      }
+
+      case 'selection': {
+        const condition = node.fieldValues.condition || '???';
+        code += pad + 'IF ' + condition + ' THEN\n';
+        const trueBranch = getOutgoing(node.id, 0);
+        trueBranch.forEach(n => { code += genPseudo(n, indent + 1, visited); });
+        const falseBranch = getOutgoing(node.id, 1);
+        if (falseBranch.length > 0) {
+          code += pad + 'ELSE\n';
+          falseBranch.forEach(n => { code += genPseudo(n, indent + 1, visited); });
+        }
+        code += pad + 'ENDIF\n';
+        return code;
+      }
+
+      case 'iteration': {
+        const lt = node.fieldValues.loopType;
+        if (lt === 'FOR') {
+          const v = node.fieldValues.variable || 'i';
+          code += pad + 'FOR ' + v + ' \u2190 ' + node.fieldValues.rangeStart + ' TO ' + node.fieldValues.rangeEnd + '\n';
+        } else {
+          const condition = node.fieldValues.condition || '???';
+          code += pad + 'WHILE ' + condition + '\n';
+        }
+        const body = getOutgoing(node.id, 0);
+        body.forEach(n => { code += genPseudo(n, indent + 1, visited); });
+        code += pad + 'END' + lt + '\n';
+        return code;
+      }
+
+      case 'procedure': {
+        const params = node.fieldValues.params ? '(' + node.fieldValues.params + ')' : '()';
+        code += pad + 'PROCEDURE ' + node.fieldValues.name + params + '\n';
+        const bodyNodes = getOutgoing(node.id, 0);
+        bodyNodes.forEach(n => { code += genPseudo(n, indent + 1, visited); });
+        code += pad + 'ENDPROCEDURE\n';
+        return code;
+      }
+
+      case 'function': {
+        const params = node.fieldValues.params ? '(' + node.fieldValues.params + ')' : '()';
+        const retVar = resolveVar(node.id, node.fieldValues.returnVal);
+        code += pad + 'FUNCTION ' + node.fieldValues.name + params + '\n';
+        const bodyNodes = getOutgoing(node.id, 0);
+        bodyNodes.forEach(n => { code += genPseudo(n, indent + 1, visited); });
+        code += pad + '  RETURN ' + retVar + '\n';
+        code += pad + 'ENDFUNCTION\n';
+        return code;
+      }
+
+      case 'call': {
+        const linkedVars = getLinkedVarNames(node.id);
+        const args = node.fieldValues.args ? '(' + node.fieldValues.args + ')' : '()';
+        const assignTo = linkedVars.length > 0 ? linkedVars[0] : '';
+        if (assignTo) {
+          code += pad + 'SET ' + assignTo + ' \u2190 ' + node.fieldValues.name + args + '\n';
+        } else {
+          code += pad + 'CALL ' + node.fieldValues.name + args + '\n';
+        }
+        break;
+      }
+    }
+
+    // Follow output 0 for simple nodes
+    const next = getOutgoing(node.id, 0);
+    next.forEach(n => { code += genPseudo(n, indent, visited); });
+    return code;
+  }
+
+  // ---- Python Generator ----
+  function genPython(node, indent, visited) {
+    if (!node || visited.has(node.id)) return '';
+    visited.add(node.id);
+    const pad = '    '.repeat(indent);
+    let code = '';
+
+    if (node.comment) {
+      code += pad + commentLine(node.comment, 'python').split('\n').join('\n' + pad).replace(/\s+$/, '') + '\n';
+    }
+
+    switch(node.type) {
+      case 'variable':
+        code += pad + node.fieldValues.name + ' = ' + node.fieldValues.value + '\n';
+        return code; // Variables are declarations only — do not follow output wires
+
+      case 'input': {
+        const varName = resolveVar(node.id, '');
+        const prompt = node.fieldValues.prompt ? '"' + node.fieldValues.prompt + ': "' : '';
+        code += pad + (varName || '???') + ' = input(' + prompt + ')\n';
+        break;
+      }
+
+      case 'output': {
+        const varName = resolveVar(node.id, '');
+        if (node.fieldValues.message) {
+          code += pad + 'print("' + node.fieldValues.message + '"' + (varName ? ', ' + varName : '') + ')\n';
+        } else {
+          code += pad + 'print(' + (varName || '???') + ')\n';
+        }
+        break;
+      }
+
+      case 'selection': {
+        const condition = node.fieldValues.condition || '???';
+        code += pad + 'if ' + condition + ':\n';
+        const trueBranch = getOutgoing(node.id, 0);
+        if (trueBranch.length === 0) code += pad + '    pass\n';
+        trueBranch.forEach(n => { code += genPython(n, indent + 1, visited); });
+        const falseBranch = getOutgoing(node.id, 1);
+        if (falseBranch.length > 0) {
+          code += pad + 'else:\n';
+          falseBranch.forEach(n => { code += genPython(n, indent + 1, visited); });
+        }
+        return code;
+      }
+
+      case 'iteration': {
+        const lt = node.fieldValues.loopType;
+        if (lt === 'FOR') {
+          const v = node.fieldValues.variable || 'i';
+          code += pad + 'for ' + v + ' in range(' + node.fieldValues.rangeStart + ', ' + node.fieldValues.rangeEnd + '):\n';
+        } else {
+          const condition = node.fieldValues.condition || '???';
+          code += pad + 'while ' + condition + ':\n';
+        }
+        const body = getOutgoing(node.id, 0);
+        if (body.length === 0) code += pad + '    pass\n';
+        body.forEach(n => { code += genPython(n, indent + 1, visited); });
+        return code;
+      }
+
+      case 'procedure': {
+        const params = node.fieldValues.params || '';
+        code += pad + 'def ' + node.fieldValues.name + '(' + params + '):\n';
+        const bodyNodes = getOutgoing(node.id, 0);
+        if (bodyNodes.length === 0) code += pad + '    pass\n';
+        bodyNodes.forEach(n => { code += genPython(n, indent + 1, visited); });
+        code += '\n';
+        return code;
+      }
+
+      case 'function': {
+        const params = node.fieldValues.params || '';
+        const retVar = resolveVar(node.id, node.fieldValues.returnVal);
+        code += pad + 'def ' + node.fieldValues.name + '(' + params + '):\n';
+        const bodyNodes = getOutgoing(node.id, 0);
+        bodyNodes.forEach(n => { code += genPython(n, indent + 1, visited); });
+        code += pad + '    return ' + retVar + '\n';
+        code += '\n';
+        return code;
+      }
+
+      case 'call': {
+        const linkedVars = getLinkedVarNames(node.id);
+        const args = node.fieldValues.args || '';
+        const assignTo = linkedVars.length > 0 ? linkedVars[0] : '';
+        if (assignTo) {
+          code += pad + assignTo + ' = ' + node.fieldValues.name + '(' + args + ')\n';
+        } else {
+          code += pad + node.fieldValues.name + '(' + args + ')\n';
+        }
+        break;
+      }
+    }
+
+    const next = getOutgoing(node.id, 0);
+    next.forEach(n => { code += genPython(n, indent, visited); });
+    return code;
+  }
+
+  // ---- MicroPython Generator (for Thonny / ESP32 / Micro:bit) ----
+  function genMicroPython(node, indent, visited) {
+    if (!node || visited.has(node.id)) return '';
+    visited.add(node.id);
+    const pad = '    '.repeat(indent);
+    let code = '';
+
+    if (node.comment) {
+      code += pad + commentLine(node.comment, 'python').split('\n').join('\n' + pad).replace(/\s+$/, '') + '\n';
+    }
+
+    switch(node.type) {
+      case 'variable': {
+        let val = node.fieldValues.value;
+        const dt = node.fieldValues.dataType;
+        if (dt === 'String' && !/^["']/.test(val)) val = '"' + val + '"';
+        if (dt === 'Boolean') val = (val.toLowerCase() === 'true' || val === '1') ? 'True' : 'False';
+        code += pad + node.fieldValues.name + ' = ' + val + '\n';
+        return code;
+      }
+
+      case 'input': {
+        const varName = resolveVar(node.id, '');
+        const prompt = node.fieldValues.prompt ? '"' + node.fieldValues.prompt + ': "' : '""';
+        const dt = getInputDataType(node.id);
+        if (dt === 'Integer') {
+          code += pad + (varName || '???') + ' = int(input(' + prompt + '))\n';
+        } else if (dt === 'Real') {
+          code += pad + (varName || '???') + ' = float(input(' + prompt + '))\n';
+        } else {
+          code += pad + (varName || '???') + ' = input(' + prompt + ')\n';
+        }
+        break;
+      }
+
+      case 'output': {
+        const varName = resolveVar(node.id, '');
+        if (node.fieldValues.message) {
+          code += pad + 'print("' + node.fieldValues.message + '"' + (varName ? ', ' + varName : '') + ')\n';
+        } else {
+          code += pad + 'print(' + (varName || '???') + ')\n';
+        }
+        break;
+      }
+
+      case 'selection': {
+        let condition = node.fieldValues.condition || '???';
+        condition = condition.replace(/\bAND\b/g, 'and').replace(/\bOR\b/g, 'or').replace(/\bNOT\b/g, 'not');
+        code += pad + 'if ' + condition + ':\n';
+        const trueBranch = getOutgoing(node.id, 0);
+        if (trueBranch.length === 0) code += pad + '    pass\n';
+        trueBranch.forEach(n => { code += genMicroPython(n, indent + 1, visited); });
+        const falseBranch = getOutgoing(node.id, 1);
+        if (falseBranch.length > 0) {
+          code += pad + 'else:\n';
+          falseBranch.forEach(n => { code += genMicroPython(n, indent + 1, visited); });
+        }
+        return code;
+      }
+
+      case 'iteration': {
+        const lt = node.fieldValues.loopType;
+        if (lt === 'FOR') {
+          const v = node.fieldValues.variable || 'i';
+          code += pad + 'for ' + v + ' in range(' + node.fieldValues.rangeStart + ', ' + node.fieldValues.rangeEnd + '):\n';
+        } else {
+          let condition = node.fieldValues.condition || 'True';
+          condition = condition.replace(/\bAND\b/g, 'and').replace(/\bOR\b/g, 'or').replace(/\bNOT\b/g, 'not');
+          code += pad + 'while ' + condition + ':\n';
+        }
+        const body = getOutgoing(node.id, 0);
+        if (body.length === 0) code += pad + '    pass\n';
+        body.forEach(n => { code += genMicroPython(n, indent + 1, visited); });
+        return code;
+      }
+
+      case 'procedure': {
+        const params = node.fieldValues.params || '';
+        code += pad + 'def ' + node.fieldValues.name + '(' + params + '):\n';
+        const bodyNodes = getOutgoing(node.id, 0);
+        if (bodyNodes.length === 0) code += pad + '    pass\n';
+        bodyNodes.forEach(n => { code += genMicroPython(n, indent + 1, visited); });
+        code += '\n';
+        return code;
+      }
+
+      case 'function': {
+        const params = node.fieldValues.params || '';
+        const retVar = resolveVar(node.id, node.fieldValues.returnVal);
+        code += pad + 'def ' + node.fieldValues.name + '(' + params + '):\n';
+        const bodyNodes = getOutgoing(node.id, 0);
+        bodyNodes.forEach(n => { code += genMicroPython(n, indent + 1, visited); });
+        code += pad + '    return ' + retVar + '\n';
+        code += '\n';
+        return code;
+      }
+
+      case 'call': {
+        const linkedVars = getLinkedVarNames(node.id);
+        const args = node.fieldValues.args || '';
+        const assignTo = linkedVars.length > 0 ? linkedVars[0] : '';
+        if (assignTo) {
+          code += pad + assignTo + ' = ' + node.fieldValues.name + '(' + args + ')\n';
+        } else {
+          code += pad + node.fieldValues.name + '(' + args + ')\n';
+        }
+        break;
+      }
+    }
+
+    const next = getOutgoing(node.id, 0);
+    next.forEach(n => { code += genMicroPython(n, indent, visited); });
+    return code;
+  }
+
+  // Helper: determine the data type of the variable wired into an Input node
+  function getInputDataType(nodeId) {
+    const incoming = getIncoming(nodeId);
+    for (let i = 0; i < incoming.length; i++) {
+      if (incoming[i].type === 'variable') {
+        return incoming[i].fieldValues.dataType;
+      }
+    }
+    return 'String';
+  }
+
+  // Collect all declared variable names from Variable nodes
+  function getDeclaredVars() {
+    return new Set(nodes.filter(n => n.type === 'variable').map(n => n.fieldValues.name.trim()));
+  }
+
+  // Collect all variable names actually used by non-variable nodes via wires
+  function getUsedVars() {
+    const used = new Set();
+    nodes.forEach(function(n) {
+      if (n.type === 'variable') return;
+      const linked = getLinkedVarNames(n.id);
+      linked.forEach(function(v) { if (v) used.add(v); });
+      if (n.type === 'function') used.add(resolveVar(n.id, n.fieldValues.returnVal));
+    });
+    used.delete('');
+    return used;
+  }
+
+  // Find nodes that need a variable wired in but don't have one
+  function getUndeclaredVars() {
+    const warnings = [];
+    nodes.forEach(function(n) {
+      if (n.type === 'input' || n.type === 'output') {
+        const linked = getLinkedVarNames(n.id);
+        if (linked.length === 0) {
+          warnings.push(n.config.label + ' node needs a Variable wired in');
+        }
+      }
+    });
+    return warnings;
+  }
+
+  function generateCode() {
+    const roots = getRoots();
+    if (roots.length === 0 && nodes.length > 0) {
+      roots.push(nodes[0]);
+    }
+
+    const { variables, subroutines, mainFlow } = categoriseRoots(roots);
+    const declared = getDeclaredVars();
+    const visited = new Set();
+    const gen = currentLang === 'micropython' ? genMicroPython : (currentLang === 'python' ? genPython : genPseudo);
+    const cmt = (currentLang === 'python' || currentLang === 'micropython') ? '#' : '//';
+    let code = '';
+
+    // MicroPython header
+    if (currentLang === 'micropython') {
+      code += '# MicroPython - paste into Thonny IDE\n';
+      code += '# Board: ESP32 / Micro:bit / Raspberry Pi Pico\n';
+      code += '# Generated by FlowCode\n\n';
+    }
+
+    // Check for missing wire connections
+    const warnings = getUndeclaredVars();
+    if (warnings.length > 0) {
+      code += cmt + ' *** WARNING ***\n';
+      warnings.forEach(function(w) {
+        code += cmt + '   - ' + w + '\n';
+      });
+      code += '\n';
+    }
+
+    // 1. Variables first — only declare those actually used elsewhere
+    const usedVars = getUsedVars();
+    const usedVariableNodes = variables.filter(function(n) {
+      return usedVars.has(n.fieldValues.name.trim());
+    });
+    const unusedVariableNodes = variables.filter(function(n) {
+      return !usedVars.has(n.fieldValues.name.trim());
+    });
+
+    if (usedVariableNodes.length > 0) {
+      code += cmt + ' --- Variable Declarations ---\n';
+      usedVariableNodes.forEach(function(n) { code += gen(n, 0, visited); });
+      code += '\n';
+    }
+
+    // Warn about unused declared variables
+    if (unusedVariableNodes.length > 0) {
+      code += cmt + ' *** Unused variables (declared but not referenced): ***\n';
+      unusedVariableNodes.forEach(function(n) {
+        code += cmt + '   - ' + n.fieldValues.name + '\n';
+        visited.add(n.id); // mark as visited so they don't appear again
+      });
+      code += '\n';
+    }
+
+    // 2. Subroutine definitions
+    if (subroutines.length > 0) {
+      code += cmt + ' --- Subroutine Definitions ---\n';
+      subroutines.forEach(function(n) { code += gen(n, 0, visited); code += '\n'; });
+    }
+
+    // 3. Main program flow
+    if (mainFlow.length > 0) {
+      code += cmt + ' --- Main Program ---\n';
+      mainFlow.forEach(function(n) { code += gen(n, 0, visited); });
+    }
+
+    // Any disconnected nodes not yet visited
+    const remaining = nodes.filter(n => !visited.has(n.id));
+    if (remaining.length > 0) {
+      remaining.forEach(function(n) { code += gen(n, 0, visited); });
+    }
+
+    codeOutput.textContent = code || 'No nodes yet. Drag nodes onto the canvas and connect them.';
+  }
+
+  // ---- Buttons ----
+  document.getElementById('btn-copy').addEventListener('click', function() {
+    const text = codeOutput.textContent;
+    if (!text || text.startsWith('No nodes') || text.startsWith('Canvas cleared') || text.startsWith('Drag nodes')) {
+      return;
+    }
+    navigator.clipboard.writeText(text).then(function() {
+      const btn = document.getElementById('btn-copy');
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.style.background = '#0a8754';
+      setTimeout(function() { btn.textContent = orig; btn.style.background = ''; }, 1500);
+    });
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', function() {
+    nodes = [];
+    wires = [];
+    nextId = 1;
+    canvas.querySelectorAll('.canvas-node').forEach(el => el.remove());
+    svgEl.querySelectorAll('path:not(#temp-wire)').forEach(p => p.remove());
+    codeOutput.textContent = 'Canvas cleared. Drag nodes to begin.';
+  });
+
+  document.querySelectorAll('.code-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentLang = tab.dataset.lang;
+      generateCode();
+    });
+  });
+
+  // ============================================================
+  // STEP-THROUGH DEBUGGER
+  // ============================================================
+  const debugVarsEl = document.getElementById('debug-vars');
+  const debugConsoleEl = document.getElementById('debug-console');
+  const btnStep = document.getElementById('btn-step');
+  const btnRun = document.getElementById('btn-run');
+  const btnReset = document.getElementById('btn-reset');
+  const inputOverlay = document.getElementById('debug-input-overlay');
+  const inputPromptEl = document.getElementById('debug-input-prompt');
+  const inputField = document.getElementById('debug-input-field');
+  const inputSubmit = document.getElementById('debug-input-submit');
+
+  let debugState = null; // null = not running
+
+  function initDebug() {
+    // Build execution plan: a flat list of steps from the node graph
+    const roots = getRoots();
+    const { variables, subroutines, mainFlow } = categoriseRoots(roots);
+    const steps = [];
+    const visited = new Set();
+
+    // Variables first
+    variables.forEach(function(n) { buildSteps(n, steps, visited, 0); });
+    // Subroutines are stored but not stepped through at definition time
+    // Main flow
+    mainFlow.forEach(function(n) { buildSteps(n, steps, visited, 0); });
+
+    debugState = {
+      steps: steps,
+      index: 0,
+      vars: {},
+      subroutines: {},
+      loopStack: [],
+      done: false,
+      waitingForInput: false,
+      inputCallback: null
+    };
+
+    // Register subroutines
+    subroutines.forEach(function(n) {
+      debugState.subroutines[n.fieldValues.name] = n;
+    });
+
+    // Clear UI
+    clearDebugHighlights();
+    debugConsoleEl.innerHTML = '<span class="step-line">Debugger ready. Press Step to execute one node at a time.</span>';
+    renderDebugVars();
+    updateDebugButtons();
+  }
+
+  function buildSteps(node, steps, visited, depth) {
+    if (!node || visited.has(node.id)) return;
+    visited.add(node.id);
+
+    steps.push({ node: node, depth: depth });
+
+    if (node.type === 'selection') {
+      // Branch — we'll handle at execution time
+      // Mark true/false branches
+      const trueNodes = getOutgoing(node.id, 0);
+      const falseNodes = getOutgoing(node.id, 1);
+      steps[steps.length - 1].trueTargets = trueNodes;
+      steps[steps.length - 1].falseTargets = falseNodes;
+      // Don't pre-build branches — we evaluate at step time
+      return;
+    }
+
+    if (node.type === 'iteration') {
+      const bodyNodes = getOutgoing(node.id, 0);
+      steps[steps.length - 1].bodyTargets = bodyNodes;
+      return;
+    }
+
+    if (node.type === 'procedure' || node.type === 'function') {
+      // Don't walk into subroutine body during main build
+      return;
+    }
+
+    // Follow output wires
+    const next = getOutgoing(node.id, 0);
+    next.forEach(function(n) { buildSteps(n, steps, visited, depth); });
+  }
+
+  function executeStep() {
+    if (!debugState || debugState.done) return;
+    if (debugState.waitingForInput) return;
+
+    // Check if we're in a dynamic execution stack (branches, loops, calls)
+    if (debugState.dynamicSteps && debugState.dynamicSteps.length > 0) {
+      const dynStep = debugState.dynamicSteps.shift();
+      executeNode(dynStep.node, dynStep.depth);
+      return;
+    }
+
+    if (debugState.index >= debugState.steps.length) {
+      debugState.done = true;
+      logConsole('step-line', '--- Program finished ---');
+      updateDebugButtons();
+      return;
+    }
+
+    const step = debugState.steps[debugState.index];
+    debugState.index++;
+    executeNode(step.node, step.depth, step);
+  }
+
+  function executeNode(node, depth, stepInfo) {
+    clearDebugHighlights();
+    highlightNode(node.id, 'debug-active');
+
+    switch (node.type) {
+      case 'variable': {
+        const name = node.fieldValues.name.trim();
+        let val = node.fieldValues.value;
+        const dt = node.fieldValues.dataType;
+        if (dt === 'Integer') val = parseInt(val) || 0;
+        else if (dt === 'Real') val = parseFloat(val) || 0;
+        else if (dt === 'Boolean') val = (val.toLowerCase() === 'true' || val === '1');
+        else val = String(val);
+        debugState.vars[name] = val;
+        logConsole('step-line', 'SET ' + name + ' = ' + JSON.stringify(val));
+        renderDebugVars();
+        markDone(node.id);
+        break;
+      }
+
+      case 'input': {
+        const varName = resolveVarDebug(node);
+        const prompt = node.fieldValues.prompt || 'Enter a value';
+        logConsole('input-line', 'INPUT: ' + prompt);
+        // Show input overlay
+        debugState.waitingForInput = true;
+        inputPromptEl.textContent = prompt + ':';
+        inputField.value = '';
+        inputOverlay.classList.add('show');
+        inputField.focus();
+        debugState.inputCallback = function(value) {
+          const dt = getInputDataTypeDebug(node);
+          if (dt === 'Integer') value = parseInt(value) || 0;
+          else if (dt === 'Real') value = parseFloat(value) || 0;
+          if (varName) {
+            debugState.vars[varName] = value;
+            logConsole('input-line', '  ' + varName + ' = ' + JSON.stringify(value));
+          }
+          renderDebugVars();
+          markDone(node.id);
+          debugState.waitingForInput = false;
+          updateDebugButtons();
+          // Follow next nodes
+          queueNextNodes(node, 0);
+        };
+        updateDebugButtons();
+        return; // Don't queue next — callback will do it
+      }
+
+      case 'output': {
+        const varName = resolveVarDebug(node);
+        const msg = node.fieldValues.message || '';
+        let text = '';
+        if (msg && varName) text = msg + ' ' + debugState.vars[varName];
+        else if (msg) text = msg;
+        else if (varName) text = String(debugState.vars[varName] !== undefined ? debugState.vars[varName] : '???');
+        else text = '???';
+        logConsole('output-line', 'OUTPUT: ' + text);
+        markDone(node.id);
+        break;
+      }
+
+      case 'selection': {
+        const condition = node.fieldValues.condition || '';
+        const result = evalCondition(condition);
+        logConsole('step-line', 'IF ' + condition + ' → ' + (result ? 'TRUE' : 'FALSE'));
+        markDone(node.id);
+
+        // Queue the correct branch
+        const targets = result ?
+          (stepInfo ? stepInfo.trueTargets : getOutgoing(node.id, 0)) :
+          (stepInfo ? stepInfo.falseTargets : getOutgoing(node.id, 1));
+
+        if (targets && targets.length > 0) {
+          const branchSteps = [];
+          const branchVisited = new Set();
+          targets.forEach(function(n) { buildDynamicSteps(n, branchSteps, branchVisited, depth + 1); });
+          if (!debugState.dynamicSteps) debugState.dynamicSteps = [];
+          debugState.dynamicSteps = branchSteps.concat(debugState.dynamicSteps);
+        }
+        updateDebugButtons();
+        return;
+      }
+
+      case 'iteration': {
+        const lt = node.fieldValues.loopType;
+        if (lt === 'FOR') {
+          const v = node.fieldValues.variable || 'i';
+          const start = parseInt(node.fieldValues.rangeStart) || 0;
+          const end = parseInt(node.fieldValues.rangeEnd) || 0;
+          const current = debugState.vars[v];
+
+          if (current === undefined || !debugState.loopStack.some(function(l) { return l.nodeId === node.id; })) {
+            // First entry
+            debugState.vars[v] = start;
+            debugState.loopStack.push({ nodeId: node.id, variable: v, end: end, type: 'FOR' });
+            logConsole('step-line', 'FOR ' + v + ' = ' + start + ' TO ' + end);
+          } else {
+            debugState.vars[v] = debugState.vars[v] + 1;
+          }
+
+          if (debugState.vars[v] < end) {
+            logConsole('step-line', '  ' + v + ' = ' + debugState.vars[v]);
+            renderDebugVars();
+            // Queue body then re-queue this iteration node
+            const bodyNodes = stepInfo ? stepInfo.bodyTargets : getOutgoing(node.id, 0);
+            const bodySteps = [];
+            const bodyVisited = new Set();
+            if (bodyNodes) bodyNodes.forEach(function(n) { buildDynamicSteps(n, bodySteps, bodyVisited, depth + 1); });
+            bodySteps.push({ node: node, depth: depth, bodyTargets: bodyNodes || getOutgoing(node.id, 0) });
+            if (!debugState.dynamicSteps) debugState.dynamicSteps = [];
+            debugState.dynamicSteps = bodySteps.concat(debugState.dynamicSteps);
+          } else {
+            logConsole('step-line', 'ENDFOR ' + v);
+            debugState.loopStack = debugState.loopStack.filter(function(l) { return l.nodeId !== node.id; });
+            markDone(node.id);
+          }
+          renderDebugVars();
+          updateDebugButtons();
+          return;
+        } else {
+          // WHILE
+          const condition = node.fieldValues.condition || 'False';
+          const result = evalCondition(condition);
+          logConsole('step-line', 'WHILE ' + condition + ' → ' + (result ? 'TRUE' : 'FALSE'));
+
+          if (result) {
+            const bodyNodes = stepInfo ? stepInfo.bodyTargets : getOutgoing(node.id, 0);
+            const bodySteps = [];
+            const bodyVisited = new Set();
+            if (bodyNodes) bodyNodes.forEach(function(n) { buildDynamicSteps(n, bodySteps, bodyVisited, depth + 1); });
+            bodySteps.push({ node: node, depth: depth, bodyTargets: bodyNodes || getOutgoing(node.id, 0) });
+            if (!debugState.dynamicSteps) debugState.dynamicSteps = [];
+            debugState.dynamicSteps = bodySteps.concat(debugState.dynamicSteps);
+          } else {
+            logConsole('step-line', 'ENDWHILE');
+            markDone(node.id);
+          }
+          renderDebugVars();
+          updateDebugButtons();
+          return;
+        }
+      }
+
+      case 'call': {
+        const name = node.fieldValues.name;
+        const sub = debugState.subroutines[name];
+        if (sub) {
+          logConsole('step-line', 'CALL ' + name);
+          // Queue subroutine body
+          const bodyNodes = getOutgoing(sub.id, 0);
+          const bodySteps = [];
+          const bodyVisited = new Set();
+          bodyNodes.forEach(function(n) { buildDynamicSteps(n, bodySteps, bodyVisited, depth + 1); });
+          if (!debugState.dynamicSteps) debugState.dynamicSteps = [];
+          debugState.dynamicSteps = bodySteps.concat(debugState.dynamicSteps);
+        } else {
+          logConsole('error-line', 'ERROR: Subroutine "' + name + '" not found');
+        }
+        markDone(node.id);
+        break;
+      }
+
+      case 'procedure':
+      case 'function':
+        logConsole('step-line', 'DEF ' + node.fieldValues.name);
+        markDone(node.id);
+        break;
+
+      default:
+        markDone(node.id);
+    }
+
+    updateDebugButtons();
+  }
+
+  function buildDynamicSteps(node, steps, visited, depth) {
+    if (!node || visited.has(node.id)) return;
+    visited.add(node.id);
+
+    const stepInfo = { node: node, depth: depth };
+
+    if (node.type === 'selection') {
+      stepInfo.trueTargets = getOutgoing(node.id, 0);
+      stepInfo.falseTargets = getOutgoing(node.id, 1);
+      steps.push(stepInfo);
+      return;
+    }
+
+    if (node.type === 'iteration') {
+      stepInfo.bodyTargets = getOutgoing(node.id, 0);
+      steps.push(stepInfo);
+      return;
+    }
+
+    steps.push(stepInfo);
+    const next = getOutgoing(node.id, 0);
+    next.forEach(function(n) { buildDynamicSteps(n, steps, visited, depth); });
+  }
+
+  function queueNextNodes(node, portIndex) {
+    const next = getOutgoing(node.id, portIndex);
+    if (next.length > 0) {
+      const steps = [];
+      const visited = new Set();
+      next.forEach(function(n) { buildDynamicSteps(n, steps, visited, 0); });
+      if (!debugState.dynamicSteps) debugState.dynamicSteps = [];
+      debugState.dynamicSteps = steps.concat(debugState.dynamicSteps);
+    }
+  }
+
+  function resolveVarDebug(node) {
+    const linked = getLinkedVarNames(node.id);
+    return linked.length > 0 ? linked[0] : '';
+  }
+
+  function getInputDataTypeDebug(node) {
+    const incoming = getIncoming(node.id);
+    for (let i = 0; i < incoming.length; i++) {
+      if (incoming[i].type === 'variable') return incoming[i].fieldValues.dataType;
+    }
+    return 'String';
+  }
+
+  function evalCondition(expr) {
+    if (!expr) return false;
+    try {
+      // Replace variable names with their values
+      let evalExpr = expr;
+      // Replace AND/OR/NOT with JS equivalents
+      evalExpr = evalExpr.replace(/\bAND\b/gi, '&&');
+      evalExpr = evalExpr.replace(/\bOR\b/gi, '||');
+      evalExpr = evalExpr.replace(/\bNOT\b/gi, '!');
+      evalExpr = evalExpr.replace(/\bTRUE\b/gi, 'true');
+      evalExpr = evalExpr.replace(/\bFALSE\b/gi, 'false');
+
+      // Replace variable names (longest first to avoid partial matches)
+      const varNames = Object.keys(debugState.vars).sort(function(a, b) { return b.length - a.length; });
+      varNames.forEach(function(name) {
+        const val = debugState.vars[name];
+        const safeVal = typeof val === 'string' ? '"' + val + '"' : val;
+        evalExpr = evalExpr.replace(new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g'), safeVal);
+      });
+
+      return !!Function('"use strict"; return (' + evalExpr + ')')();
+    } catch(e) {
+      logConsole('error-line', 'Cannot evaluate: ' + expr);
+      return false;
+    }
+  }
+
+  function highlightNode(nodeId, cls) {
+    const el = document.getElementById('node-' + nodeId);
+    if (el) el.classList.add(cls);
+  }
+
+  function markDone(nodeId) {
+    const el = document.getElementById('node-' + nodeId);
+    if (el) {
+      el.classList.remove('debug-active');
+      el.classList.add('debug-done');
+    }
+  }
+
+  function clearDebugHighlights() {
+    document.querySelectorAll('.debug-active, .debug-done').forEach(function(el) {
+      el.classList.remove('debug-active', 'debug-done');
+    });
+  }
+
+  function renderDebugVars() {
+    const keys = Object.keys(debugState.vars);
+    if (keys.length === 0) {
+      debugVarsEl.innerHTML = '<span class="empty-msg">No variables yet</span>';
+      return;
+    }
+    debugVarsEl.innerHTML = keys.map(function(k) {
+      return '<div class="var-row"><span class="var-name">' + k + '</span><span class="var-val">' + JSON.stringify(debugState.vars[k]) + '</span></div>';
+    }).join('');
+  }
+
+  function logConsole(cls, text) {
+    // Remove initial placeholder
+    const placeholder = debugConsoleEl.querySelector('.step-line');
+    if (placeholder && placeholder.textContent.startsWith('Press Step') || placeholder && placeholder.textContent.startsWith('Debugger ready')) {
+      debugConsoleEl.innerHTML = '';
+    }
+    const line = document.createElement('div');
+    line.className = cls;
+    line.textContent = text;
+    debugConsoleEl.appendChild(line);
+    debugConsoleEl.scrollTop = debugConsoleEl.scrollHeight;
+  }
+
+  function updateDebugButtons() {
+    const running = debugState && !debugState.done;
+    const waiting = debugState && debugState.waitingForInput;
+    btnStep.disabled = !running || waiting;
+    btnRun.disabled = !running || waiting;
+  }
+
+  // Debug button handlers
+  btnStep.addEventListener('click', function() {
+    if (!debugState) initDebug();
+    executeStep();
+  });
+
+  btnRun.addEventListener('click', function() {
+    if (!debugState) initDebug();
+    // Run all remaining steps with a small delay for visual feedback
+    let runCount = 0;
+    const maxSteps = 500; // safety limit
+    function runNext() {
+      if (!debugState || debugState.done || debugState.waitingForInput || runCount >= maxSteps) {
+        if (runCount >= maxSteps) logConsole('error-line', 'Stopped: exceeded ' + maxSteps + ' steps (possible infinite loop)');
+        return;
+      }
+      runCount++;
+      executeStep();
+      setTimeout(runNext, 150);
+    }
+    runNext();
+  });
+
+  btnReset.addEventListener('click', function() {
+    debugState = null;
+    clearDebugHighlights();
+    debugVarsEl.innerHTML = '<span class="empty-msg">No variables yet</span>';
+    debugConsoleEl.innerHTML = '<span class="step-line">Press Step to begin execution...</span>';
+    inputOverlay.classList.remove('show');
+    updateDebugButtons();
+    btnStep.disabled = false;
+    btnRun.disabled = false;
+  });
+
+  // Input submission
+  inputSubmit.addEventListener('click', submitDebugInput);
+  inputField.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitDebugInput();
+  });
+
+  function submitDebugInput() {
+    if (!debugState || !debugState.inputCallback) return;
+    const val = inputField.value;
+    inputOverlay.classList.remove('show');
+    debugState.inputCallback(val);
+    debugState.inputCallback = null;
+  }
+})();
+</script>
+</body>
+</html>

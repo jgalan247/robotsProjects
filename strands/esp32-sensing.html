@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Sensing - Computer Club</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="../index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="mb-radio.html">MB Radio</a></li>
+            <li><a href="mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="esp32-sensing.html" class="active">ESP32 Sensing</a></li>
+            <li><a href="esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="solar-power.html">Solar Power</a></li>
+            <li><a href="lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="../cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="../specialist-projects.html">Specialist</a></li>
+            <li><a href="../teaching-approach.html">Approach</a></li>
+            <li><a href="../flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="../arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="../project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="strand-hero sensing">
+    <div class="container">
+        <h1>&#127777; ESP32 Sensing</h1>
+        <p>Environmental monitoring with ESP32, sensors, Wi-Fi, and MQTT</p>
+    </div>
+</header>
+
+<section>
+    <div class="container">
+        <h2>Overview</h2>
+        <p class="section-sub">Use ESP32 microcontrollers with a range of sensors to monitor the environment. Data is sent over Wi-Fi via MQTT to the shared Node-RED dashboard, where it can be visualised and analysed alongside data from other strands.</p>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#129520; Kit List</h3>
+                <ul>
+                    <li>ESP32 development board (e.g. ESP32-WROOM-32)</li>
+                    <li>Micro USB cable</li>
+                    <li>Breadboard and jumper wires</li>
+                    <li>DHT22 temperature &amp; humidity sensor</li>
+                    <li>BMP280 barometric pressure sensor</li>
+                    <li>LDR (Light Dependent Resistor) + 10k resistor</li>
+                    <li>Soil moisture sensor (optional)</li>
+                    <li>OLED display (SSD1306, 0.96" I2C) for local readout</li>
+                    <li>Wi-Fi router (shared intranet)</li>
+                    <li>Raspberry Pi running Node-RED + Mosquitto MQTT broker</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127891; What You Will Learn</h3>
+                <ul>
+                    <li>MicroPython programming on ESP32</li>
+                    <li>Reading analogue and digital sensors</li>
+                    <li>Sensor calibration and data accuracy</li>
+                    <li>Wi-Fi networking and MQTT protocol</li>
+                    <li>Publish/subscribe messaging pattern</li>
+                    <li>Data visualisation on Node-RED dashboards</li>
+                    <li>Environmental science: weather, microclimates</li>
+                    <li>Data sampling intervals and averages</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127760; Cross-Curricular Links</h3>
+                <ul>
+                    <li><strong>Science:</strong> Thermal energy, humidity, air pressure, weather systems</li>
+                    <li><strong>Maths:</strong> Averages, data sampling, calibration curves, unit conversion</li>
+                    <li><strong>Geography:</strong> Microclimates, weather data collection, environmental monitoring</li>
+                    <li><strong>DT:</strong> Enclosure design for outdoor deployment</li>
+                    <li><strong>English:</strong> Data interpretation, report writing, technical documentation</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#128736; Key Skills</h3>
+                <ul>
+                    <li>MicroPython text-based programming</li>
+                    <li>Breadboard circuit building</li>
+                    <li>I2C and analogue sensor interfacing</li>
+                    <li>Network debugging (Wi-Fi, MQTT)</li>
+                    <li>Scientific data collection methods</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Projects</h2>
+        <p class="section-sub">From blinking an LED to a full weather station.</p>
+
+        <div class="project-list">
+            <div class="project-item">
+                <h4>Project 1: ESP32 Hello World</h4>
+                <span class="difficulty ks3">KS3</span>
+                <p>Set up MicroPython on the ESP32. Blink an LED. Read the built-in hall sensor. Print values to the serial console. Get comfortable with the workflow.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 2: Temperature &amp; Humidity</h4>
+                <span class="difficulty ks3">KS3 / KS4</span>
+                <p>Wire up a DHT22 sensor. Read temperature and humidity. Display values on an OLED screen. Understand analogue vs digital sensors.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 3: Wi-Fi &amp; MQTT</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Connect the ESP32 to the intranet Wi-Fi. Publish sensor data to an MQTT broker on the Raspberry Pi. Subscribe to topics from Node-RED.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 4: Dashboard Integration</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Create Node-RED flows that subscribe to your MQTT topics. Build dashboard widgets: gauges for temperature, charts for humidity over time, alerts for thresholds.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 5: Multi-Sensor Weather Station</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Combine DHT22, BMP280, and LDR into a complete weather station. Log data over time. Compare indoor vs outdoor readings. Calculate heat index.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 6: Soil &amp; Plant Monitor</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Add a soil moisture sensor. Monitor a plant's environment: light, temperature, soil moisture. Set up dashboard alerts when the plant needs watering.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Baton Pass Checklist</h2>
+        <p class="section-sub">Before you hand over to the next group:</p>
+        <div class="info-box" style="max-width:600px">
+            <ul>
+                <li>Completed your digital project card with screenshots of dashboard</li>
+                <li>ESP32 connecting to Wi-Fi and publishing MQTT data reliably</li>
+                <li>Breadboard wiring diagram or annotated photo</li>
+                <li>MicroPython code saved and commented</li>
+                <li>Node-RED flow exported as JSON</li>
+                <li>Sensor calibration notes (any offsets applied)</li>
+                <li>5-minute walkthrough for the next group</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="../index.html">Home</a> | <a href="../project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

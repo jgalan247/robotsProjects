@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Club - Hands-On Physical Computing</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="site-nav">
+    <div class="container">
+        <a href="index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="strands/mb-radio.html">MB Radio</a></li>
+            <li><a href="strands/mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="strands/esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="strands/solar-power.html">Solar Power</a></li>
+            <li><a href="strands/lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="specialist-projects.html">Specialist</a></li>
+            <li><a href="teaching-approach.html">Approach</a></li>
+            <li><a href="flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+    <div class="container">
+        <h1>Hands-On Physical Computing</h1>
+        <p>Build real-world projects with Micro:bits, Raspberry Pi, ESP32, sensors, motors, and solar power. Work in small groups, teach each other, and build your portfolio.</p>
+        <div class="hero-badges">
+            <span class="badge">&#128225; Micro:bit</span>
+            <span class="badge">&#129302; Raspberry Pi</span>
+            <span class="badge">&#128268; ESP32</span>
+            <span class="badge">&#9728; Solar Power</span>
+            <span class="badge">&#127806; LoRa Agritech</span>
+            <span class="badge">&#128202; Node-RED Dashboard</span>
+        </div>
+    </div>
+</header>
+
+<!-- Strands -->
+<section id="strands">
+    <div class="container">
+        <h2>Project Strands</h2>
+        <p class="section-sub">Six interconnected strands from beginner to advanced. Each group rotates through strands, building skills and teaching the next group.</p>
+
+        <div class="strand-grid">
+
+            <!-- Strand 1: MB Radio -->
+            <div class="strand-card" data-strand="radio">
+                <div class="card-top">
+                    <h3>&#128225; Micro:bit Radio Network</h3>
+                    <p>Send sensor data wirelessly from Micro:bits to a Raspberry Pi gateway, visualised on a Node-RED dashboard accessible from any phone on the intranet.</p>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Radio communication protocols</li>
+                        <li>Data encoding &amp; transmission</li>
+                        <li>Node-RED flow programming</li>
+                        <li>Dashboard UI design</li>
+                        <li>Intranet networking basics</li>
+                    </ul>
+                    <a href="strands/mb-radio.html" class="btn btn-primary">Explore Strand &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Strand 2: MB Vehicle -->
+            <div class="strand-card" data-strand="vehicle">
+                <div class="card-top">
+                    <h3>&#128663; Micro:bit Vehicle</h3>
+                    <p>Build and drive a motor-controlled vehicle using a Micro:bit motor driver board, remote-controlled by a second Micro:bit via radio.</p>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Motor driver circuits (H-bridge)</li>
+                        <li>Remote control via radio</li>
+                        <li>Speed &amp; direction control (PWM)</li>
+                        <li>Forces, friction &amp; acceleration</li>
+                        <li>Chassis design &amp; engineering</li>
+                    </ul>
+                    <a href="strands/mb-vehicle.html" class="btn btn-primary">Explore Strand &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Strand 3: ESP32 Sensing -->
+            <div class="strand-card" data-strand="sensing">
+                <div class="card-top">
+                    <h3>&#127777; ESP32 Sensing</h3>
+                    <p>Use ESP32 microcontrollers with temperature, humidity, light, and pressure sensors. Data feeds into the shared Node-RED dashboard over Wi-Fi.</p>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>MicroPython programming</li>
+                        <li>Sensor calibration &amp; data sampling</li>
+                        <li>Wi-Fi communication (MQTT)</li>
+                        <li>Data visualisation &amp; analysis</li>
+                        <li>Environmental monitoring</li>
+                    </ul>
+                    <a href="strands/esp32-sensing.html" class="btn btn-primary">Explore Strand &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Strand 4: ESP32 Actuators -->
+            <div class="strand-card" data-strand="actuator">
+                <div class="card-top">
+                    <h3>&#9881; ESP32 Actuators</h3>
+                    <p>Go beyond sensing: control servos, fans, relays, and LEDs based on sensor data. Build complete sense-decide-act systems.</p>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Servo &amp; motor control (PWM)</li>
+                        <li>Transistor/MOSFET switching</li>
+                        <li>Control logic &amp; thresholds</li>
+                        <li>Feedback loops</li>
+                        <li>Full automation systems</li>
+                    </ul>
+                    <a href="strands/esp32-actuators.html" class="btn btn-primary">Explore Strand &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Strand 5: Solar Power -->
+            <div class="strand-card" data-strand="solar">
+                <div class="card-top">
+                    <h3>&#9728; Solar Power</h3>
+                    <p>Harvest solar energy to power microcontrollers. Learn about photovoltaic cells, charge controllers, battery management, and sustainable computing.</p>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>Photovoltaic effect &amp; efficiency</li>
+                        <li>Charge controllers (TP4056)</li>
+                        <li>Battery management (18650)</li>
+                        <li>Voltage regulation</li>
+                        <li>Energy yield monitoring</li>
+                    </ul>
+                    <a href="strands/solar-power.html" class="btn btn-primary">Explore Strand &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Strand 6: LoRa Agritech -->
+            <div class="strand-card" data-strand="lora">
+                <div class="card-top">
+                    <h3>&#127806; LoRa Agritech</h3>
+                    <p>Deploy long-range, low-power sensor nodes for precision agriculture. LoRa radio sends field data to your gateway and Node-RED dashboard &mdash; real IoT at scale.</p>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li>LoRa long-range radio communication</li>
+                        <li>Soil moisture &amp; weather monitoring</li>
+                        <li>Precision agriculture concepts</li>
+                        <li>Outdoor deployment &amp; weatherproofing</li>
+                        <li>Solar-powered remote nodes</li>
+                    </ul>
+                    <a href="strands/lora-agritech.html" class="btn btn-primary">Explore Strand &rarr;</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section id="rotation" style="background:#e8edf3">
+    <div class="container">
+        <h2>How the Club Works</h2>
+        <p class="section-sub">Small groups rotate through strands, building expertise and passing knowledge to the next team.</p>
+        <div class="rotation-steps">
+            <div class="rotation-step">
+                <h4>Learn</h4>
+                <p>Your group picks up a strand. Follow the project guide, build, experiment, and debug.</p>
+            </div>
+            <div class="rotation-step">
+                <h4>Build</h4>
+                <p>Complete your project and record everything on your digital project card for your portfolio.</p>
+            </div>
+            <div class="rotation-step">
+                <h4>Teach</h4>
+                <p>Pass the baton: teach the next group what you learned. Your project card becomes their starting point.</p>
+            </div>
+            <div class="rotation-step">
+                <h4>Rotate</h4>
+                <p>Move to the next strand. Each rotation builds on your growing skills and confidence.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Links -->
+<section>
+    <div class="container">
+        <h2>Quick Links</h2>
+        <p class="section-sub">Jump to the resources you need.</p>
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#128196; Digital Project Cards</h3>
+                <p>Record your work, reflections, and evidence. Your cards build into a portfolio you can share with teachers and parents.</p>
+                <br>
+                <a href="project-card.html" class="btn btn-primary">Create a Card &rarr;</a>
+            </div>
+            <div class="info-box">
+                <h3>&#127760; Cross-Curricular Map</h3>
+                <p>See how your projects connect to Science, Maths, Geography, DT, English, and Art across the curriculum.</p>
+                <br>
+                <a href="cross-curricular.html" class="btn btn-primary">View Connections &rarr;</a>
+            </div>
+            <div class="info-box">
+                <h3>&#128300; Specialist Projects</h3>
+                <p>Air Quality &amp; CO2, Heart Rate, UV Exposure, Water Quality. Advanced sensor projects for groups who've mastered the core strands.</p>
+                <br>
+                <a href="specialist-projects.html" class="btn btn-primary">View Projects &rarr;</a>
+            </div>
+            <div class="info-box">
+                <h3>&#128300; Programming Tools</h3>
+                <p>Design your logic in <strong>FlowCode</strong> (pseudocode, Python, MicroPython), then implement on hardware in <strong>ArduinoFlow</strong>.</p>
+                <br>
+                <a href="flowcharts.html" target="_blank" class="btn btn-primary" style="margin-right:8px">FlowCode &rarr;</a>
+                <a href="arduinoIDE.html" target="_blank" class="btn btn-outline">ArduinoFlow &rarr;</a>
+            </div>
+            <div class="info-box">
+                <h3>&#129520; Kit &amp; Components</h3>
+                <p>Each strand page lists exactly what hardware, sensors, and tools you need. Check before your session.</p>
+                <br>
+                <a href="strands/mb-radio.html" class="btn btn-primary">Browse Strands &rarr;</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; Hands-On Physical Computing | <a href="cross-curricular.html">Cross-Curricular Links</a> | <a href="project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

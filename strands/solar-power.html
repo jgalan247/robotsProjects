@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Power - Computer Club</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="../index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="mb-radio.html">MB Radio</a></li>
+            <li><a href="mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="solar-power.html" class="active">Solar Power</a></li>
+            <li><a href="lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="../cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="../specialist-projects.html">Specialist</a></li>
+            <li><a href="../teaching-approach.html">Approach</a></li>
+            <li><a href="../flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="../arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="../project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="strand-hero solar">
+    <div class="container">
+        <h1>&#9728; Solar Power</h1>
+        <p>Harvest sunlight to power microcontrollers &mdash; sustainable, off-grid computing</p>
+    </div>
+</header>
+
+<section>
+    <div class="container">
+        <h2>Overview</h2>
+        <p class="section-sub">Learn how solar energy works from panel to microcontroller. Build solar-powered systems that charge batteries, regulate voltage, and run ESP32 projects independently of mains power. Monitor energy yield on the shared dashboard.</p>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#129520; Kit List</h3>
+                <ul>
+                    <li>6V solar panel (1W&ndash;2W, small form factor)</li>
+                    <li>TP4056 lithium charge controller module</li>
+                    <li>18650 lithium-ion battery + holder</li>
+                    <li>MT3608 boost converter (3.7V &rarr; 5V)</li>
+                    <li>AMS1117 3.3V voltage regulator (or use ESP32 onboard)</li>
+                    <li>ESP32 development board</li>
+                    <li>INA219 current/voltage sensor module (I2C)</li>
+                    <li>Multimeter (for voltage/current measurement)</li>
+                    <li>Breadboard and jumper wires</li>
+                    <li>Diode (1N5817 Schottky) for reverse polarity protection</li>
+                    <li>Optional: second solar panel for comparison testing</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127891; What You Will Learn</h3>
+                <ul>
+                    <li>How photovoltaic cells convert light to electricity</li>
+                    <li>Solar panel characteristics: voltage, current, power curves</li>
+                    <li>Lithium battery safety and charge management</li>
+                    <li>Voltage regulation: why 6V solar &rarr; 4.2V battery &rarr; 3.3V MCU</li>
+                    <li>Measuring current and voltage with INA219</li>
+                    <li>Energy yield calculation (Wh) and efficiency</li>
+                    <li>Sustainability and renewable energy concepts</li>
+                    <li>Power budgeting for embedded systems</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127760; Cross-Curricular Links</h3>
+                <ul>
+                    <li><strong>Science:</strong> Photovoltaic effect, energy conversion, efficiency, circuits</li>
+                    <li><strong>Maths:</strong> V=IR, P=IV, energy (Wh), percentage efficiency, graphing yield</li>
+                    <li><strong>Geography:</strong> Renewables, climate, latitude &amp; solar angle, sustainability</li>
+                    <li><strong>DT:</strong> Panel mounting, weatherproof enclosure, 3D printing</li>
+                    <li><strong>English:</strong> Sustainability argument writing, data-driven reports</li>
+                    <li><strong>PSHE:</strong> Climate change, personal responsibility, green technology</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#128736; Key Skills</h3>
+                <ul>
+                    <li>Multimeter use: measuring voltage, current, continuity</li>
+                    <li>Power supply circuit design</li>
+                    <li>MicroPython: I2C sensor reading (INA219)</li>
+                    <li>Data logging and energy calculations</li>
+                    <li>Safety awareness with lithium batteries</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Projects</h2>
+        <p class="section-sub">From measuring sunlight to running a fully solar-powered weather station.</p>
+
+        <div class="project-list">
+            <div class="project-item">
+                <h4>Project 1: Meet Your Solar Panel</h4>
+                <span class="difficulty ks3">KS3</span>
+                <p>Use a multimeter to measure the solar panel's open-circuit voltage and short-circuit current in different light conditions. Understand what the panel can deliver.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 2: Charge a Battery</h4>
+                <span class="difficulty ks3">KS3 / KS4</span>
+                <p>Connect the solar panel to a TP4056 charge module and 18650 battery. Monitor the charging process. Learn about lithium battery safety and charge states.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 3: Power an ESP32</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Add a boost converter to step battery voltage up to 5V. Power the ESP32 from the solar/battery system. Measure how long it runs on a full charge.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 4: Energy Monitor</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Wire an INA219 sensor to measure solar panel voltage and current in real time. Calculate power (P=IV) and energy yield (Wh). Send data to the Node-RED dashboard.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 5: Solar Weather Station</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Combine solar power with the ESP32 Sensing strand. Build a fully off-grid weather station that monitors temperature, humidity, pressure, and its own energy generation. Dashboard shows environmental data and power status.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 6: Solar Tracker</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Link with the Actuators strand: mount the solar panel on a servo. Use LDRs to track the sun's position and maximise energy collection. Compare yield vs a fixed panel.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Baton Pass Checklist</h2>
+        <p class="section-sub">Before you hand over to the next group:</p>
+        <div class="info-box" style="max-width:600px">
+            <ul>
+                <li>Completed your digital project card with circuit photos</li>
+                <li>Solar panel charges battery successfully</li>
+                <li>ESP32 runs from solar/battery power</li>
+                <li>Power chain diagram (panel &rarr; charger &rarr; battery &rarr; regulator &rarr; MCU)</li>
+                <li>Energy yield data logged and graphed</li>
+                <li>Battery safety notes documented</li>
+                <li>5-minute walkthrough for the next group</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="../index.html">Home</a> | <a href="../project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

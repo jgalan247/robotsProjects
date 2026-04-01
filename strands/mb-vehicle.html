@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MB Vehicle - Computer Club</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="../index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="mb-radio.html">MB Radio</a></li>
+            <li><a href="mb-vehicle.html" class="active">MB Vehicle</a></li>
+            <li><a href="esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="solar-power.html">Solar Power</a></li>
+            <li><a href="lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="../cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="../specialist-projects.html">Specialist</a></li>
+            <li><a href="../teaching-approach.html">Approach</a></li>
+            <li><a href="../flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="../arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="../project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="strand-hero vehicle">
+    <div class="container">
+        <h1>&#128663; Micro:bit Vehicle</h1>
+        <p>Build a remote-controlled vehicle powered by Micro:bit radio</p>
+    </div>
+</header>
+
+<section>
+    <div class="container">
+        <h2>Overview</h2>
+        <p class="section-sub">Design, build, and drive a motor-controlled vehicle using a Micro:bit with a motor driver board. A second Micro:bit acts as a wireless remote control via radio.</p>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>&#129520; Kit List</h3>
+                <ul>
+                    <li>BBC Micro:bit V2 (x2 per group)</li>
+                    <li>Motor driver board (e.g. Kitronik :move or L298N)</li>
+                    <li>DC motors (x2) with wheels</li>
+                    <li>Chassis kit or cardboard/3D-printed base</li>
+                    <li>Battery pack (4xAA for motors)</li>
+                    <li>Micro USB cables</li>
+                    <li>Jumper wires</li>
+                    <li>Caster wheel or ball bearing</li>
+                    <li>Optional: ultrasonic sensor (HC-SR04) for obstacle avoidance</li>
+                    <li>Optional: line-following sensors</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127891; What You Will Learn</h3>
+                <ul>
+                    <li>How DC motors work and why they need driver circuits</li>
+                    <li>H-bridge motor driver concept</li>
+                    <li>PWM (Pulse Width Modulation) for speed control</li>
+                    <li>Radio-based remote control programming</li>
+                    <li>Accelerometer input for tilt-steering</li>
+                    <li>Engineering design: weight distribution, turning radius</li>
+                    <li>Iterative testing and debugging</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#127760; Cross-Curricular Links</h3>
+                <ul>
+                    <li><strong>Science:</strong> Forces, friction, acceleration, circuits, energy</li>
+                    <li><strong>Maths:</strong> Speed/distance/time, angles of turn, PWM duty cycle %</li>
+                    <li><strong>DT:</strong> Chassis design, materials selection, prototyping</li>
+                    <li><strong>English:</strong> Instructional writing for baton pass guide</li>
+                    <li><strong>PE:</strong> Spatial awareness, hand-eye coordination (driving)</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h3>&#128736; Key Skills</h3>
+                <ul>
+                    <li>MakeCode / MicroPython motor control</li>
+                    <li>Wiring and circuit assembly</li>
+                    <li>Mechanical design and construction</li>
+                    <li>Systematic debugging (is it code or wiring?)</li>
+                    <li>Collaboration and peer teaching</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Projects</h2>
+        <p class="section-sub">From spinning a motor to autonomous navigation.</p>
+
+        <div class="project-list">
+            <div class="project-item">
+                <h4>Project 1: Motor Basics</h4>
+                <span class="difficulty ks3">KS3</span>
+                <p>Connect a motor to the driver board and control it from the Micro:bit. Forward, backward, stop. Understand the wiring and why a driver board is needed.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 2: Build the Chassis</h4>
+                <span class="difficulty ks3">KS3</span>
+                <p>Assemble the vehicle chassis. Mount motors, wheels, battery pack, and Micro:bit. Consider weight distribution and turning.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 3: Remote Control</h4>
+                <span class="difficulty ks3">KS3 / KS4</span>
+                <p>Program a second Micro:bit as a remote. Use button presses or accelerometer tilt to send commands via radio. The vehicle responds to forward, back, left, right.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 4: Speed Control</h4>
+                <span class="difficulty ks4">KS4</span>
+                <p>Implement PWM speed control. Map the tilt angle of the remote to motor speed. Smooth acceleration and deceleration.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 5: Obstacle Avoidance</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Add an ultrasonic sensor. The vehicle stops or turns when it detects an obstacle. Combine manual and autonomous modes.</p>
+            </div>
+            <div class="project-item">
+                <h4>Project 6: Line Follower</h4>
+                <span class="difficulty stretch">Stretch</span>
+                <p>Add line-following sensors. Program the vehicle to follow a track autonomously. Time trials against other groups.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <h2>Baton Pass Checklist</h2>
+        <p class="section-sub">Before you hand over to the next group:</p>
+        <div class="info-box" style="max-width:600px">
+            <ul>
+                <li>Completed your digital project card with photos/videos</li>
+                <li>Vehicle drives forward, backward, left, right</li>
+                <li>Remote control working reliably</li>
+                <li>Wiring diagram or annotated photo</li>
+                <li>Code saved and backed up</li>
+                <li>Common problems documented (e.g. motor wiring direction)</li>
+                <li>5-minute demo prepared for next group</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="../index.html">Home</a> | <a href="../project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teaching Approach - Computer Club</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .approach-hero{background:linear-gradient(135deg,#2d3436,#636e72);color:#fff;padding:50px 20px;text-align:center}
+        .approach-hero h1{font-size:2.2rem;margin-bottom:8px}
+        .approach-hero p{opacity:.9;max-width:650px;margin:0 auto}
+
+        /* Scaffolding ladder */
+        .ladder{max-width:700px;margin:0 auto;position:relative;padding-left:40px}
+        .ladder::before{content:'';position:absolute;left:18px;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,var(--clr-accent),#6a994e);border-radius:2px}
+        .ladder-step{position:relative;margin-bottom:28px;background:var(--clr-card);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow)}
+        .ladder-step::before{content:attr(data-step);position:absolute;left:-40px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--clr-accent);color:#fff;font-weight:700;font-size:.95rem;line-height:36px;text-align:center;z-index:1}
+        .ladder-step h3{font-size:1.05rem;margin-bottom:6px}
+        .ladder-step p{font-size:.9rem;color:var(--clr-muted)}
+        .ladder-step .stage-tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:600;margin-bottom:8px}
+        .stage-ks3{background:#d4edda;color:#155724}
+        .stage-ks4{background:#fff3cd;color:#856404}
+        .stage-stretch{background:#f8d7da;color:#721c24}
+        .ladder-step:nth-child(1)::before{background:#00b4d8}
+        .ladder-step:nth-child(2)::before{background:#0096c7}
+        .ladder-step:nth-child(3)::before{background:#0077b6}
+        .ladder-step:nth-child(4)::before{background:#457b9d}
+        .ladder-step:nth-child(5)::before{background:#2a9d8f}
+
+        /* Flowchart example */
+        .flowchart-example{background:var(--clr-card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);max-width:500px;margin:0 auto;text-align:center}
+        .fc-node{display:inline-block;padding:10px 20px;margin:4px auto;font-size:.88rem;font-weight:600;border-radius:8px}
+        .fc-start{background:#d4edda;color:#155724;border-radius:24px}
+        .fc-process{background:#cce5ff;color:#004085}
+        .fc-decision{background:#fff3cd;color:#856404;transform:rotate(0deg);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);padding:24px 30px;font-size:.8rem}
+        .fc-arrow{display:block;font-size:1.2rem;color:var(--clr-muted);margin:2px auto}
+        .fc-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0}
+        .fc-label{font-size:.75rem;color:var(--clr-muted);font-weight:600}
+
+        /* Principle cards */
+        .principle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+        .principle{background:var(--clr-card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border-top:4px solid var(--clr-accent)}
+        .principle h3{font-size:1rem;margin-bottom:8px}
+        .principle p{font-size:.9rem;color:var(--clr-muted)}
+
+        /* Session flow */
+        .session-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;counter-reset:sess}
+        .session-step{background:var(--clr-card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);text-align:center;counter-increment:sess}
+        .session-step::before{content:counter(sess);display:block;width:32px;height:32px;border-radius:50%;background:var(--clr-primary);color:#fff;font-weight:700;line-height:32px;margin:0 auto 10px;font-size:.85rem}
+        .session-step h4{font-size:.9rem;margin-bottom:4px}
+        .session-step p{font-size:.82rem;color:var(--clr-muted)}
+        .session-step .time{font-size:.75rem;font-weight:600;color:var(--clr-accent);display:block;margin-top:6px}
+    </style>
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="strands/mb-radio.html">MB Radio</a></li>
+            <li><a href="strands/mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="strands/esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="strands/solar-power.html">Solar Power</a></li>
+            <li><a href="strands/lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="specialist-projects.html">Specialist</a></li>
+            <li><a href="teaching-approach.html" class="active">Approach</a></li>
+            <li><a href="flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="approach-hero">
+    <div class="container">
+        <h1>&#129504; Teaching Approach</h1>
+        <p>Logic first, code second. Every project starts with a flowchart, builds with blocks, and graduates to text code when the student is ready.</p>
+    </div>
+</header>
+
+<!-- Core Principles -->
+<section>
+    <div class="container">
+        <h2>Core Principles</h2>
+        <p class="section-sub">The thinking behind how we teach in Computer Club.</p>
+
+        <div class="principle-grid">
+            <div class="principle">
+                <h3>&#129504; Logic Before Syntax</h3>
+                <p>If you can draw the logic in a flowchart, you can implement it in any language. We focus on computational thinking &mdash; sequence, selection, iteration, decomposition &mdash; before writing a single line of code.</p>
+            </div>
+            <div class="principle">
+                <h3>&#128196; Concept First, Build Later</h3>
+                <p>Every project starts with understanding <em>what</em> we're trying to do and <em>why</em>, before <em>how</em>. Students sketch the system, identify inputs and outputs, and map the logic before touching hardware.</p>
+            </div>
+            <div class="principle">
+                <h3>&#128106; Scaffold &amp; Differentiate</h3>
+                <p>Not every student is at the same level. The scaffolding ladder lets students enter at the right point: some will work in blocks all term, others will transition to text code quickly. Both are valid.</p>
+            </div>
+            <div class="principle">
+                <h3>&#128260; Baton Pass as Assessment</h3>
+                <p>The real test of understanding is teaching someone else. When a group hands over a strand, their flowcharts, project cards, and walkthroughs demonstrate genuine comprehension.</p>
+            </div>
+            <div class="principle">
+                <h3>&#9888;&#65039; Fail Forward</h3>
+                <p>Hardware doesn't always work. Sensors give odd readings. Wires come loose. This is the point &mdash; debugging a real system teaches more than a perfect tutorial ever could.</p>
+            </div>
+            <div class="principle">
+                <h3>&#127760; Real-World Context</h3>
+                <p>Every project solves a real problem: monitoring air quality, powering a device with solar energy, watering plants automatically. The learning is a byproduct of building something that matters.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- The Scaffolding Ladder -->
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>The Scaffolding Ladder</h2>
+        <p class="section-sub">Every project follows this progression. Students move up at their own pace.</p>
+
+        <div class="ladder">
+            <div class="ladder-step" data-step="1">
+                <span class="stage-tag stage-ks3">All Students</span>
+                <h3>&#128290; Flowchart the Logic</h3>
+                <p>Before any technology, draw the logic. What are the inputs? What decisions are made? What are the outputs? Use standard flowchart symbols: oval (start/end), rectangle (process), diamond (decision), parallelogram (input/output). This can be on paper, whiteboard, or a digital tool.</p>
+                <br>
+                <p><strong>Example:</strong> "If temperature &gt; 25&deg;C, turn fan ON, else turn fan OFF"</p>
+            </div>
+
+            <div class="ladder-step" data-step="2">
+                <span class="stage-tag stage-ks3">KS3 / Entry Point</span>
+                <h3>&#129513; Build with Blocks (mBlock)</h3>
+                <p>Translate the flowchart into block-based code using <strong>mBlock</strong>. Each flowchart shape maps to a block type: process &rarr; action block, decision &rarr; if/else block, loop &rarr; repeat block. Students see their logic come to life without worrying about semicolons, brackets, or spelling.</p>
+                <br>
+                <p><strong>Why mBlock:</strong> Supports ESP32 &amp; Micro:bit. Built-in Wi-Fi and MQTT blocks. Scratch-based, so students already know the interface. Generates real Python/C code from blocks.</p>
+            </div>
+
+            <div class="ladder-step" data-step="3">
+                <span class="stage-tag stage-ks4">KS4 Transition</span>
+                <h3>&#128065; Read the Generated Code</h3>
+                <p>mBlock shows the text code alongside the blocks. Students compare: "my <em>if/else</em> block became <code>if temp &gt; 25:</code> in Python." This is a reading exercise, not a writing exercise. Annotate the generated code: what does each line do? Which flowchart box does it match?</p>
+            </div>
+
+            <div class="ladder-step" data-step="4">
+                <span class="stage-tag stage-ks4">KS4 Confident</span>
+                <h3>&#9999;&#65039; Modify the Text Code</h3>
+                <p>Make small changes directly in the text code: change a threshold value, add a new <code>elif</code> condition, adjust a delay. The blocks and code stay in sync in mBlock, so students can see the effect of their text edits reflected in the block view. Builds confidence incrementally.</p>
+            </div>
+
+            <div class="ladder-step" data-step="5">
+                <span class="stage-tag stage-stretch">Stretch / Independent</span>
+                <h3>&#128187; Write MicroPython from Scratch</h3>
+                <p>Using Thonny IDE or VS Code, students write MicroPython directly for the ESP32. They still start with a flowchart, but the implementation is fully text-based. At this stage the flowchart is a design tool, not a crutch &mdash; just like a professional engineer's design document.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Programming Tools -->
+<section>
+    <div class="container">
+        <h2>Programming Tools</h2>
+        <p class="section-sub">Two custom-built tools that match the scaffolding ladder.</p>
+
+        <div class="info-grid">
+            <div class="info-box" style="border-top:4px solid #e94560">
+                <h3>&#128300; <a href="flowcharts.html" target="_blank" style="color:#e94560;text-decoration:none">FlowCode</a> &mdash; Tier 1 (Logic)</h3>
+                <p style="font-size:.9rem;color:var(--clr-muted);margin-bottom:10px">Design programs visually using computational thinking concepts: variables, input, output, selection, iteration, procedures, and functions.</p>
+                <ul>
+                    <li>Drag-and-drop node-based design canvas</li>
+                    <li>Three output tabs: <strong>Pseudocode</strong>, <strong>Python</strong>, <strong>MicroPython</strong></li>
+                    <li>MicroPython tab generates code ready to paste into Thonny</li>
+                    <li>Copy button for quick transfer to IDE</li>
+                    <li>Variable helpers and operator tooltips for beginners</li>
+                    <li>No hardware knowledge needed &mdash; pure logic</li>
+                </ul>
+                <br>
+                <a href="flowcharts.html" target="_blank" class="btn btn-primary" style="background:#e94560">Open FlowCode &rarr;</a>
+            </div>
+            <div class="info-box" style="border-top:4px solid #00bcd4">
+                <h3>&#9881; <a href="arduinoIDE.html" target="_blank" style="color:#00bcd4;text-decoration:none">ArduinoFlow</a> &mdash; Tier 2 (Hardware)</h3>
+                <p style="font-size:.9rem;color:var(--clr-muted);margin-bottom:10px">Map logic onto real hardware: GPIO pins, sensors, motors, serial communication. Generates Arduino C code for flashing to devices.</p>
+                <ul>
+                    <li>Board selector: Arduino Uno, Nano, Mega, ESP32</li>
+                    <li>Hardware blocks: pinMode, digitalRead/Write, analogRead/Write, servo, tone</li>
+                    <li>Control flow: if/else, for loops, while loops, functions</li>
+                    <li>Live pin diagram showing which pins are in use</li>
+                    <li>Built-in tutorial system for self-guided learning</li>
+                    <li>Generates real <code>.ino</code> code ready for Arduino IDE</li>
+                </ul>
+                <br>
+                <a href="arduinoIDE.html" target="_blank" class="btn btn-primary" style="background:#00bcd4">Open ArduinoFlow &rarr;</a>
+            </div>
+        </div>
+
+        <div class="info-box" style="margin-top:24px">
+            <h3>&#128200; The Two-Tier Workflow</h3>
+            <p style="font-size:.9rem;color:var(--clr-muted)">
+                <strong>1. Design in FlowCode</strong> &mdash; get the logic right first. What are the inputs? What decisions? What outputs?<br>
+                <strong>2. Implement in ArduinoFlow</strong> &mdash; map that logic onto real pins and hardware blocks. Which GPIO? What sensor library?<br>
+                <strong>3. Deploy to device</strong> &mdash; copy the generated code into Thonny (MicroPython) or Arduino IDE (C) and flash it.<br><br>
+                The flowchart is the constant throughout. Whether a student is at Tier 1 or Tier 2, the design always starts the same way.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Flowchart Example -->
+<section>
+    <div class="container">
+        <h2>Flowchart &rarr; Blocks &rarr; Code</h2>
+        <p class="section-sub">See how the same logic flows through all three representations.</p>
+
+        <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+
+            <!-- Flowchart -->
+            <div class="info-box">
+                <h3>Step 1: Flowchart</h3>
+                <div class="flowchart-example" style="box-shadow:none;padding:12px">
+                    <div class="fc-node fc-start">START</div>
+                    <span class="fc-arrow">&darr;</span>
+                    <div class="fc-node fc-process">Read temperature</div>
+                    <span class="fc-arrow">&darr;</span>
+                    <div style="background:#fff3cd;color:#856404;padding:20px 24px;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);display:inline-block;font-size:.82rem;font-weight:600;min-width:140px;text-align:center">Temp &gt; 25&deg;C?</div>
+                    <div class="fc-row">
+                        <div>
+                            <span class="fc-label">YES &darr;</span><br>
+                            <div class="fc-node fc-process" style="font-size:.82rem">Fan ON</div>
+                        </div>
+                        <div>
+                            <span class="fc-label">NO &darr;</span><br>
+                            <div class="fc-node fc-process" style="font-size:.82rem">Fan OFF</div>
+                        </div>
+                    </div>
+                    <span class="fc-arrow">&darr;</span>
+                    <div class="fc-node fc-process">Send to dashboard</div>
+                    <span class="fc-arrow">&darr;</span>
+                    <div class="fc-node fc-process">Wait 5 seconds</div>
+                    <span class="fc-arrow">&uarr; Loop</span>
+                </div>
+            </div>
+
+            <!-- Blocks (description) -->
+            <div class="info-box">
+                <h3>Step 2: mBlock Blocks</h3>
+                <div style="font-family:monospace;font-size:.82rem;background:#f8f9fa;padding:16px;border-radius:8px;line-height:2">
+                    <div style="background:#ffbf00;color:#000;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0">&#9873; when green flag clicked</div><br>
+                    <div style="background:#ff8c1a;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 16px">&#8635; forever</div><br>
+                    <div style="background:#4c97ff;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 32px">set [temp] to (read DHT22)</div><br>
+                    <div style="background:#ffab19;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 32px">if &lt;temp &gt; 25&gt; then</div><br>
+                    <div style="background:#4c97ff;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 48px">set pin [GPIO5] to HIGH</div><br>
+                    <div style="background:#ffab19;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 32px">else</div><br>
+                    <div style="background:#4c97ff;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 48px">set pin [GPIO5] to LOW</div><br>
+                    <div style="background:#9966ff;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 32px">MQTT publish [temp] to [sensors/temp]</div><br>
+                    <div style="background:#cf8b17;color:#fff;padding:4px 12px;border-radius:6px;display:inline-block;margin:2px 0 2px 32px">wait (5) seconds</div>
+                </div>
+            </div>
+
+            <!-- Python code -->
+            <div class="info-box">
+                <h3>Step 3: MicroPython</h3>
+                <pre style="background:#1e1e1e;color:#d4d4d4;padding:16px;border-radius:8px;font-size:.82rem;overflow-x:auto;line-height:1.6"><code><span style="color:#569cd6">from</span> machine <span style="color:#569cd6">import</span> Pin
+<span style="color:#569cd6">from</span> dht <span style="color:#569cd6">import</span> DHT22
+<span style="color:#569cd6">from</span> umqtt.simple <span style="color:#569cd6">import</span> MQTTClient
+<span style="color:#569cd6">import</span> time
+
+sensor = DHT22(Pin(<span style="color:#b5cea8">4</span>))
+fan = Pin(<span style="color:#b5cea8">5</span>, Pin.OUT)
+client = MQTTClient(<span style="color:#ce9178">"esp32"</span>, <span style="color:#ce9178">"192.168.1.1"</span>)
+client.connect()
+
+<span style="color:#569cd6">while</span> <span style="color:#569cd6">True</span>:
+    sensor.measure()
+    temp = sensor.temperature()
+
+    <span style="color:#6a9955"># Decision: flowchart diamond</span>
+    <span style="color:#569cd6">if</span> temp > <span style="color:#b5cea8">25</span>:
+        fan.value(<span style="color:#b5cea8">1</span>)   <span style="color:#6a9955"># Fan ON</span>
+    <span style="color:#569cd6">else</span>:
+        fan.value(<span style="color:#b5cea8">0</span>)   <span style="color:#6a9955"># Fan OFF</span>
+
+    client.publish(<span style="color:#ce9178">"sensors/temp"</span>,
+                   str(temp))
+    time.sleep(<span style="color:#b5cea8">5</span>)</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Typical Session Structure -->
+<section>
+    <div class="container">
+        <h2>Typical Session Structure</h2>
+        <p class="section-sub">How a 60-minute club session flows using this approach.</p>
+
+        <div class="session-flow">
+            <div class="session-step">
+                <h4>Recap</h4>
+                <p>Where did we get to last week? Review the flowchart and current progress.</p>
+                <span class="time">5 min</span>
+            </div>
+            <div class="session-step">
+                <h4>Design</h4>
+                <p>Extend the flowchart for today's goal. Discuss as a group: what inputs, decisions, outputs?</p>
+                <span class="time">10 min</span>
+            </div>
+            <div class="session-step">
+                <h4>Build</h4>
+                <p>Wire the hardware. Implement the flowchart in mBlock (or text code). Test and debug.</p>
+                <span class="time">30 min</span>
+            </div>
+            <div class="session-step">
+                <h4>Test &amp; Reflect</h4>
+                <p>Does it match the flowchart? What works? What doesn't? Update the flowchart if the logic changed.</p>
+                <span class="time">10 min</span>
+            </div>
+            <div class="session-step">
+                <h4>Record</h4>
+                <p>Update your digital project card. Take photos. Note challenges and solutions.</p>
+                <span class="time">5 min</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Flowchart Standards -->
+<section style="background:#e8edf3">
+    <div class="container">
+        <h2>Flowchart Standards</h2>
+        <p class="section-sub">We use standard flowchart symbols so the diagrams are consistent across all strands and groups.</p>
+
+        <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+            <div class="info-box" style="text-align:center">
+                <div style="background:#d4edda;color:#155724;padding:12px 24px;border-radius:24px;display:inline-block;font-weight:600;margin-bottom:8px">Start / End</div>
+                <p style="font-size:.85rem;color:var(--clr-muted)">Oval (rounded rectangle). Marks where the program begins and ends.</p>
+            </div>
+            <div class="info-box" style="text-align:center">
+                <div style="background:#cce5ff;color:#004085;padding:12px 24px;border-radius:4px;display:inline-block;font-weight:600;margin-bottom:8px">Process</div>
+                <p style="font-size:.85rem;color:var(--clr-muted)">Rectangle. An action or instruction: "Set fan to ON", "Read sensor".</p>
+            </div>
+            <div class="info-box" style="text-align:center">
+                <div style="background:#fff3cd;color:#856404;padding:18px 22px;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);display:inline-block;font-weight:600;margin-bottom:8px;min-width:120px;text-align:center;font-size:.85rem">Decision?</div>
+                <p style="font-size:.85rem;color:var(--clr-muted)">Diamond. A yes/no question: "Is temp &gt; 25?". Two paths out.</p>
+            </div>
+            <div class="info-box" style="text-align:center">
+                <div style="background:#e2d9f3;color:#4a1a8a;padding:12px 24px;clip-path:polygon(15% 0%,100% 0%,85% 100%,0% 100%);display:inline-block;font-weight:600;margin-bottom:8px">Input / Output</div>
+                <p style="font-size:.85rem;color:var(--clr-muted)">Parallelogram. Data in or out: "Display temperature", "Read button".</p>
+            </div>
+        </div>
+
+        <div class="info-box" style="margin-top:24px">
+            <h3>&#128221; Recommended Flowchart Tools</h3>
+            <ul>
+                <li><strong>Paper &amp; pencil</strong> &mdash; fastest for initial sketches, best for group discussion around a table</li>
+                <li><strong>Whiteboards</strong> &mdash; great for collaborative design, easy to modify</li>
+                <li><strong>draw.io (diagrams.net)</strong> &mdash; free, browser-based, has flowchart templates, can be saved to Google Drive</li>
+                <li><strong>Flowgorithm</strong> &mdash; free tool that lets you draw flowcharts and execute them step-by-step (great for debugging logic)</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Mapping to Jersey Curriculum -->
+<section>
+    <div class="container">
+        <h2>Mapping to the Jersey Curriculum for Computing</h2>
+        <p class="section-sub">How the Computer Club directly supports the <a href="https://www.gov.je/SiteCollectionDocuments/Education/ID%20Jersey%20Curriculum%20Computing%2020160531%20PH.pdf" target="_blank" style="color:var(--clr-accent)">Jersey Curriculum &mdash; Computing</a> across its three areas: Computer Science, Digital Literacy, and IT Skills.</p>
+
+        <div class="info-box">
+            <h3>Jersey Curriculum Aims &mdash; How the Club Delivers</h3>
+            <p style="font-size:.85rem;color:var(--clr-muted);margin-bottom:12px">The Jersey Curriculum aims to ensure all pupils:</p>
+            <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+                <tr style="border-bottom:2px solid var(--clr-primary)">
+                    <th style="padding:10px 8px;text-align:left;width:50%">Curriculum Aim</th>
+                    <th style="padding:10px 8px;text-align:left">How the Club Delivers</th>
+                </tr>
+                <tr style="border-bottom:1px solid #eee">
+                    <td style="padding:8px"><em>Understand and apply the fundamental principles and concepts of computer science, including abstraction, logic, algorithms and data representation</em></td>
+                    <td style="padding:8px">Every project begins with a flowchart (abstraction &amp; algorithms). Decision diamonds teach logic. Sensor data encoding teaches data representation.</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eee">
+                    <td style="padding:8px"><em>Can analyse problems in computational terms, and have repeated practical experience of writing computer programs in order to solve such problems</em></td>
+                    <td style="padding:8px">The flowchart-first approach is computational analysis. Students write programs every session across blocks and MicroPython, solving real physical computing problems.</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eee">
+                    <td style="padding:8px"><em>Can evaluate and apply information technology, including new or unfamiliar technologies, analytically to solve problems</em></td>
+                    <td style="padding:8px">Students work with Micro:bit, ESP32, LoRa, Node-RED, MQTT, solar power &mdash; unfamiliar technologies applied analytically to real problems.</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px"><em>Are responsible, competent, confident and creative users of information and communication technology</em></td>
+                    <td style="padding:8px">The baton-pass model builds confidence and responsibility. Creative projects (vehicle design, dashboard UI, weatherproof enclosures) develop creativity. Portfolio cards evidence competence.</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="index.html">Home</a> | <a href="cross-curricular.html">Cross-Curricular Links</a> | <a href="project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

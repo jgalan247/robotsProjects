@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specialist Projects - Computer Club</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .specialist-hero{background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);color:#fff;padding:50px 20px;text-align:center}
+        .specialist-hero h1{font-size:2.2rem;margin-bottom:8px}
+        .specialist-hero p{opacity:.9;max-width:650px;margin:0 auto}
+        .sp-card{background:var(--clr-card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:40px}
+        .sp-card-header{padding:24px 28px;color:#fff}
+        .sp-card-header h2{font-size:1.4rem;margin-bottom:4px}
+        .sp-card-header p{opacity:.9;font-size:.95rem}
+        .sp-card-header.air{background:linear-gradient(135deg,#457b9d,#1d3557)}
+        .sp-card-header.heart{background:linear-gradient(135deg,#e63946,#a4161a)}
+        .sp-card-header.uv{background:linear-gradient(135deg,#f4a261,#e76f51)}
+        .sp-card-header.water{background:linear-gradient(135deg,#0077b6,#023e8a)}
+        .sp-card-body{padding:28px}
+        .sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:20px}
+        .sp-box{background:#f8f9fa;border-radius:8px;padding:18px}
+        .sp-box h4{font-size:.95rem;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+        .sp-box ul{list-style:disc inside;color:var(--clr-muted);font-size:.88rem}
+        .sp-box ul li{padding:2px 0}
+        .sp-projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+        .sp-project{background:#f8f9fa;border-radius:8px;padding:16px;border-left:4px solid #ccc}
+        .sp-project h4{font-size:.95rem;margin-bottom:4px}
+        .sp-project p{font-size:.85rem;color:var(--clr-muted)}
+        .sp-project.air-border{border-color:#457b9d}
+        .sp-project.heart-border{border-color:#e63946}
+        .sp-project.uv-border{border-color:#f4a261}
+        .sp-project.water-border{border-color:#0077b6}
+        .prereq{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.75rem;font-weight:600;background:#e8edf3;color:var(--clr-primary);margin-right:4px}
+        .strand-link{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.75rem;font-weight:600;color:#fff;margin:2px}
+        .safety-note{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:16px;margin-top:16px;font-size:.9rem}
+        .safety-note strong{color:#856404}
+    </style>
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="strands/mb-radio.html">MB Radio</a></li>
+            <li><a href="strands/mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="strands/esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="strands/solar-power.html">Solar Power</a></li>
+            <li><a href="strands/lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="specialist-projects.html" class="active">Specialist</a></li>
+            <li><a href="teaching-approach.html">Approach</a></li>
+            <li><a href="flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="project-card.html">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="specialist-hero">
+    <div class="container">
+        <h1>&#128300; Specialist Projects</h1>
+        <p>Advanced sensor projects for groups who have completed core strand work. Each project builds on ESP32 Sensing skills and can integrate with LoRa, Solar Power, and the shared Node-RED dashboard.</p>
+    </div>
+</header>
+
+<!-- Prerequisites -->
+<section>
+    <div class="container">
+        <div class="info-box" style="max-width:700px;margin:0 auto">
+            <h3>&#127891; Before You Start</h3>
+            <p style="margin-bottom:10px;font-size:.92rem;color:var(--clr-muted)">These projects assume you have already completed:</p>
+            <ul>
+                <li><strong>ESP32 Sensing</strong> Projects 1&ndash;3 (sensor reading, Wi-Fi, MQTT)</li>
+                <li>Comfortable with MicroPython, breadboard wiring, and Node-RED</li>
+                <li>Optional but recommended: ESP32 Actuators (for projects with alerts/responses)</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- ===== AIR QUALITY & CO2 ===== -->
+<section>
+    <div class="container">
+        <div class="sp-card">
+            <div class="sp-card-header air">
+                <h2>&#127811; Air Quality &amp; CO2 Monitoring</h2>
+                <p>Monitor classroom air quality in real time &mdash; see the impact of ventilation, occupancy, and time of day</p>
+            </div>
+            <div class="sp-card-body">
+                <div class="sp-grid">
+                    <div class="sp-box">
+                        <h4>&#129520; Kit List</h4>
+                        <ul>
+                            <li>ESP32 development board</li>
+                            <li>MH-Z19B CO2 sensor (NDIR, accurate) <em>or</em> SCD30</li>
+                            <li>MQ-135 air quality sensor (VOCs, general AQ)</li>
+                            <li>BME280 temperature/humidity/pressure</li>
+                            <li>OLED display (SSD1306)</li>
+                            <li>Breadboard, jumper wires</li>
+                            <li>Buzzer (optional, for high-CO2 alert)</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127891; What You Will Learn</h4>
+                        <ul>
+                            <li>NDIR (Non-Dispersive Infrared) CO2 sensing</li>
+                            <li>UART serial communication (MH-Z19B)</li>
+                            <li>Air quality index concepts (AQI)</li>
+                            <li>Ventilation science: CO2 as a proxy for air freshness</li>
+                            <li>Threshold-based alerts and notifications</li>
+                            <li>Long-term data logging and trend analysis</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127760; Cross-Curricular Links</h4>
+                        <ul>
+                            <li><strong>Science:</strong> Respiration, combustion, atmosphere composition, gas laws</li>
+                            <li><strong>Geography:</strong> Air pollution, urban vs rural, climate change (CO2 as greenhouse gas)</li>
+                            <li><strong>Maths:</strong> PPM units, averaging, threshold calculations, time-series graphing</li>
+                            <li><strong>PSHE:</strong> Health &amp; wellbeing, indoor air quality, workplace regulations</li>
+                            <li><strong>English:</strong> Report writing with data evidence</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#128279; Connects To</h4>
+                        <ul>
+                            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a> &mdash; core sensor skills</li>
+                            <li><a href="strands/esp32-actuators.html">ESP32 Actuators</a> &mdash; fan triggered by high CO2</li>
+                            <li><a href="strands/lora-agritech.html">LoRa Agritech</a> &mdash; deploy outdoors for field comparison</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4 style="margin-top:20px;margin-bottom:8px">Projects</h4>
+                <div class="sp-projects">
+                    <div class="sp-project air-border">
+                        <h4>SP-AQ1: Classroom CO2 Monitor</h4>
+                        <span class="difficulty ks4">KS4</span>
+                        <p>Wire the MH-Z19B to ESP32 via UART. Read CO2 in PPM. Display on OLED with a traffic-light indicator (green/amber/red). Publish to Node-RED dashboard.</p>
+                    </div>
+                    <div class="sp-project air-border">
+                        <h4>SP-AQ2: Ventilation Experiment</h4>
+                        <span class="difficulty ks4">KS4</span>
+                        <p>Log CO2 levels over a full lesson. Open/close windows at set times. Graph the data and calculate how quickly CO2 drops with ventilation. Write up findings as a scientific report.</p>
+                    </div>
+                    <div class="sp-project air-border">
+                        <h4>SP-AQ3: Multi-Room Air Quality Map</h4>
+                        <span class="difficulty stretch">Stretch</span>
+                        <p>Deploy sensors in multiple rooms. Dashboard shows a school map with live AQ readings. Compare classrooms, corridors, and outdoor air. Add an alert system that notifies when a room needs ventilation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== HEART RATE / ECG ===== -->
+<section style="background:#e8edf3">
+    <div class="container">
+        <div class="sp-card">
+            <div class="sp-card-header heart">
+                <h2>&#128147; Heart Rate &amp; Pulse Oximetry</h2>
+                <p>Measure heart rate and blood oxygen levels &mdash; explore how exercise, rest, and breathing affect your body</p>
+            </div>
+            <div class="sp-card-body">
+                <div class="sp-grid">
+                    <div class="sp-box">
+                        <h4>&#129520; Kit List</h4>
+                        <ul>
+                            <li>ESP32 development board</li>
+                            <li>MAX30102 pulse oximeter &amp; heart rate sensor (I2C)</li>
+                            <li>OLED display (SSD1306)</li>
+                            <li>Breadboard, jumper wires</li>
+                            <li>Velcro finger strap (for consistent readings)</li>
+                            <li>Optional: AD8232 ECG module + electrode pads (for advanced ECG)</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127891; What You Will Learn</h4>
+                        <ul>
+                            <li>How optical heart rate sensing works (photoplethysmography)</li>
+                            <li>I2C communication and library usage</li>
+                            <li>Signal processing: filtering noise, calculating BPM</li>
+                            <li>SpO2 (blood oxygen saturation) measurement</li>
+                            <li>Real-time data display and graphing</li>
+                            <li>The circulatory system and exercise physiology</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127760; Cross-Curricular Links</h4>
+                        <ul>
+                            <li><strong>Science (Biology):</strong> Circulatory system, heart function, oxygen transport</li>
+                            <li><strong>PE:</strong> Exercise and recovery, resting vs active heart rate, fitness zones</li>
+                            <li><strong>Maths:</strong> BPM calculations, averaging, graphing over time, rate of change</li>
+                            <li><strong>PSHE:</strong> Health awareness, understanding your body, first aid basics</li>
+                            <li><strong>DT:</strong> Wearable device design, ergonomic sensor mounting</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#128279; Connects To</h4>
+                        <ul>
+                            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a> &mdash; I2C sensor skills</li>
+                            <li><a href="strands/esp32-actuators.html">ESP32 Actuators</a> &mdash; alert buzzer for abnormal readings</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="safety-note">
+                    <strong>&#9888; Note:</strong> Heart rate monitoring is opt-in. Some students may prefer not to share their data. Use anonymous mode on the dashboard if displaying group data. This is not a medical device &mdash; emphasise this with students.
+                </div>
+
+                <h4 style="margin-top:20px;margin-bottom:8px">Projects</h4>
+                <div class="sp-projects">
+                    <div class="sp-project heart-border">
+                        <h4>SP-HR1: Pulse Reader</h4>
+                        <span class="difficulty ks4">KS4</span>
+                        <p>Wire the MAX30102 to ESP32 via I2C. Read heart rate (BPM) and SpO2. Display live readings on OLED. Understand why finger placement and stillness matter.</p>
+                    </div>
+                    <div class="sp-project heart-border">
+                        <h4>SP-HR2: Exercise Recovery Experiment</h4>
+                        <span class="difficulty ks4">KS4</span>
+                        <p>Measure resting heart rate. Do 2 minutes of exercise (star jumps, jogging on the spot). Record recovery time back to resting BPM. Graph the recovery curve on Node-RED. Compare between group members (opt-in).</p>
+                    </div>
+                    <div class="sp-project heart-border">
+                        <h4>SP-HR3: Wearable Heart Monitor</h4>
+                        <span class="difficulty stretch">Stretch</span>
+                        <p>Design a wearable finger or wrist mount for the sensor. Add Bluetooth (ESP32 built-in) to send data wirelessly to the dashboard. Display a live ECG-style waveform on the dashboard.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== UV EXPOSURE ===== -->
+<section>
+    <div class="container">
+        <div class="sp-card">
+            <div class="sp-card-header uv">
+                <h2>&#9728;&#65039; UV Exposure Monitor</h2>
+                <p>Measure ultraviolet radiation levels and build a UV index alert system for outdoor safety</p>
+            </div>
+            <div class="sp-card-body">
+                <div class="sp-grid">
+                    <div class="sp-box">
+                        <h4>&#129520; Kit List</h4>
+                        <ul>
+                            <li>ESP32 development board</li>
+                            <li>VEML6075 UV sensor (UVA + UVB, I2C) <em>or</em> GUVA-S12SD (analogue)</li>
+                            <li>OLED display (SSD1306)</li>
+                            <li>Breadboard, jumper wires</li>
+                            <li>RGB LED or NeoPixel (for UV index colour indicator)</li>
+                            <li>Weatherproof enclosure (for outdoor deployment)</li>
+                            <li>Optional: solar panel + battery (from Solar strand)</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127891; What You Will Learn</h4>
+                        <ul>
+                            <li>The UV spectrum: UVA, UVB, UVC and their effects</li>
+                            <li>How UV index is calculated from sensor readings</li>
+                            <li>Analogue vs digital UV sensors</li>
+                            <li>Outdoor sensor deployment and weatherproofing</li>
+                            <li>Time-of-day patterns in UV radiation</li>
+                            <li>Sun safety science</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127760; Cross-Curricular Links</h4>
+                        <ul>
+                            <li><strong>Science:</strong> EM spectrum, UV radiation types, ozone layer, skin biology</li>
+                            <li><strong>Geography:</strong> Latitude and UV intensity, ozone depletion, climate</li>
+                            <li><strong>Maths:</strong> UV index calculation, time-series data, daily max/min</li>
+                            <li><strong>PSHE:</strong> Sun safety, skin cancer awareness, protective behaviours</li>
+                            <li><strong>PE:</strong> Outdoor activity safety, planning around UV levels</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#128279; Connects To</h4>
+                        <ul>
+                            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a> &mdash; sensor reading and MQTT</li>
+                            <li><a href="strands/solar-power.html">Solar Power</a> &mdash; co-deploy with solar panel monitoring</li>
+                            <li><a href="strands/lora-agritech.html">LoRa Agritech</a> &mdash; remote field UV monitoring</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4 style="margin-top:20px;margin-bottom:8px">Projects</h4>
+                <div class="sp-projects">
+                    <div class="sp-project uv-border">
+                        <h4>SP-UV1: UV Index Reader</h4>
+                        <span class="difficulty ks3">KS3 / KS4</span>
+                        <p>Wire the VEML6075 to ESP32. Read UVA and UVB values. Calculate the UV index. Display on OLED with a colour-coded warning level (green 0&ndash;2, yellow 3&ndash;5, orange 6&ndash;7, red 8&ndash;10, purple 11+).</p>
+                    </div>
+                    <div class="sp-project uv-border">
+                        <h4>SP-UV2: Daily UV Profile</h4>
+                        <span class="difficulty ks4">KS4</span>
+                        <p>Deploy the sensor outdoors (in weatherproof enclosure). Log UV readings every 5 minutes throughout a school day. Graph the UV curve on Node-RED. Identify peak UV hours. Compare cloudy vs clear days.</p>
+                    </div>
+                    <div class="sp-project uv-border">
+                        <h4>SP-UV3: Solar-Powered UV Station</h4>
+                        <span class="difficulty stretch">Stretch</span>
+                        <p>Combine with Solar Power strand: build a fully solar-powered UV monitoring station. Add LoRa for long-range deployment on the school field. Dashboard shows UV index alongside solar energy yield &mdash; exploring the relationship between sunlight energy and UV radiation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== WATER QUALITY ===== -->
+<section style="background:#e8edf3">
+    <div class="container">
+        <div class="sp-card">
+            <div class="sp-card-header water">
+                <h2>&#128167; Water Quality Testing</h2>
+                <p>Analyse water from different sources &mdash; measure what you can't see and understand what makes water safe</p>
+            </div>
+            <div class="sp-card-body">
+                <div class="sp-grid">
+                    <div class="sp-box">
+                        <h4>&#129520; Kit List</h4>
+                        <ul>
+                            <li>ESP32 development board</li>
+                            <li>TDS (Total Dissolved Solids) sensor + module</li>
+                            <li>pH sensor + module (with BNC connector)</li>
+                            <li>Turbidity sensor (analogue)</li>
+                            <li>DS18B20 waterproof temperature probe</li>
+                            <li>OLED display (SSD1306)</li>
+                            <li>Breadboard, jumper wires</li>
+                            <li>Sample containers (clean jars/bottles)</li>
+                            <li>pH calibration solutions (pH 4.0 and pH 7.0)</li>
+                            <li>Distilled water (for baseline readings)</li>
+                            <li>Optional: waterproof enclosure for continuous monitoring</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127891; What You Will Learn</h4>
+                        <ul>
+                            <li>Water quality indicators: TDS, pH, turbidity, temperature</li>
+                            <li>Sensor calibration with reference solutions</li>
+                            <li>Analogue-to-digital conversion and value mapping</li>
+                            <li>Safe water standards (WHO guidelines, UK regulations)</li>
+                            <li>Comparative testing methodology</li>
+                            <li>Environmental monitoring and data collection</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#127760; Cross-Curricular Links</h4>
+                        <ul>
+                            <li><strong>Science (Chemistry):</strong> pH scale, dissolved solids, water chemistry, filtration</li>
+                            <li><strong>Science (Biology):</strong> Water ecosystems, safe drinking water, bacteria</li>
+                            <li><strong>Geography:</strong> Water cycle, pollution, water scarcity, local water sources</li>
+                            <li><strong>Maths:</strong> Calibration curves, unit conversion (PPM), comparative analysis</li>
+                            <li><strong>English:</strong> Scientific report writing, data-driven conclusions</li>
+                            <li><strong>PSHE:</strong> Clean water access, global inequality, sustainability</li>
+                        </ul>
+                    </div>
+                    <div class="sp-box">
+                        <h4>&#128279; Connects To</h4>
+                        <ul>
+                            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a> &mdash; analogue/digital sensor reading</li>
+                            <li><a href="strands/lora-agritech.html">LoRa Agritech</a> &mdash; water quality for irrigation/livestock</li>
+                            <li><a href="strands/solar-power.html">Solar Power</a> &mdash; solar-powered remote water monitor</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="safety-note">
+                    <strong>&#9888; Safety:</strong> Do not test water from unknown or potentially contaminated sources without teacher supervision. Do not drink or taste any water samples. pH calibration solutions are mildly acidic/alkaline &mdash; handle with care, wash hands after use. pH probes must be stored in storage solution (not dry) to maintain accuracy.
+                </div>
+
+                <h4 style="margin-top:20px;margin-bottom:8px">Projects</h4>
+                <div class="sp-projects">
+                    <div class="sp-project water-border">
+                        <h4>SP-WQ1: Water Tester</h4>
+                        <span class="difficulty ks4">KS4</span>
+                        <p>Wire TDS and temperature sensors to ESP32. Calibrate TDS with distilled water (baseline 0 PPM). Test tap water, bottled water, and a salt solution. Display readings on OLED and compare to WHO safe limits.</p>
+                    </div>
+                    <div class="sp-project water-border">
+                        <h4>SP-WQ2: pH &amp; Turbidity Analysis</h4>
+                        <span class="difficulty ks4">KS4</span>
+                        <p>Add pH and turbidity sensors. Calibrate pH with buffer solutions. Test water from different sources around the school (tap, pond, rainwater collection). Build a dashboard showing all four water quality parameters.</p>
+                    </div>
+                    <div class="sp-project water-border">
+                        <h4>SP-WQ3: Continuous Water Monitor</h4>
+                        <span class="difficulty stretch">Stretch</span>
+                        <p>Deploy a waterproof sensor node to continuously monitor a school pond or water feature. Log data over days/weeks. Track changes after rain. Send alerts if pH or turbidity goes outside safe ranges. Link with LoRa for remote deployment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Summary Table -->
+<section>
+    <div class="container">
+        <h2>Quick Comparison</h2>
+        <p class="section-sub">Choose the project that matches your group's interests and available kit.</p>
+        <div class="info-box">
+            <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+                <tr style="border-bottom:2px solid var(--clr-primary)">
+                    <th style="padding:10px 8px;text-align:left">Project</th>
+                    <th style="padding:10px 8px;text-align:left">Key Sensor</th>
+                    <th style="padding:10px 8px;text-align:left">Approx. Cost</th>
+                    <th style="padding:10px 8px;text-align:left">Difficulty</th>
+                    <th style="padding:10px 8px;text-align:left">Best For</th>
+                </tr>
+                <tr style="border-bottom:1px solid #eee">
+                    <td style="padding:8px">&#127811; Air Quality &amp; CO2</td>
+                    <td style="padding:8px">MH-Z19B + MQ-135</td>
+                    <td style="padding:8px">&pound;15&ndash;25</td>
+                    <td style="padding:8px"><span class="difficulty ks4" style="font-size:.75rem">KS4</span></td>
+                    <td style="padding:8px">Classroom deployment, immediate real-world impact</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eee">
+                    <td style="padding:8px">&#128147; Heart Rate</td>
+                    <td style="padding:8px">MAX30102</td>
+                    <td style="padding:8px">&pound;3&ndash;6</td>
+                    <td style="padding:8px"><span class="difficulty ks4" style="font-size:.75rem">KS4</span></td>
+                    <td style="padding:8px">Biology &amp; PE links, student engagement</td>
+                </tr>
+                <tr style="border-bottom:1px solid #eee">
+                    <td style="padding:8px">&#9728;&#65039; UV Exposure</td>
+                    <td style="padding:8px">VEML6075</td>
+                    <td style="padding:8px">&pound;4&ndash;8</td>
+                    <td style="padding:8px"><span class="difficulty ks3" style="font-size:.75rem">KS3+</span></td>
+                    <td style="padding:8px">Outdoor projects, pairs with Solar &amp; LoRa strands</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px">&#128167; Water Quality</td>
+                    <td style="padding:8px">TDS + pH + turbidity</td>
+                    <td style="padding:8px">&pound;15&ndash;30</td>
+                    <td style="padding:8px"><span class="difficulty stretch" style="font-size:.75rem">Stretch</span></td>
+                    <td style="padding:8px">Chemistry &amp; Geography, fieldwork, most ambitious</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="index.html">Home</a> | <a href="cross-curricular.html">Cross-Curricular Links</a> | <a href="project-card.html">My Portfolio</a></p>
+</footer>
+
+</body>
+</html>

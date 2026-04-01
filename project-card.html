@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Project Cards - Computer Club</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a href="index.html" class="logo"><span>&#9881;</span> Computer Club</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="strands/mb-radio.html">MB Radio</a></li>
+            <li><a href="strands/mb-vehicle.html">MB Vehicle</a></li>
+            <li><a href="strands/esp32-sensing.html">ESP32 Sensing</a></li>
+            <li><a href="strands/esp32-actuators.html">ESP32 Actuators</a></li>
+            <li><a href="strands/solar-power.html">Solar Power</a></li>
+            <li><a href="strands/lora-agritech.html">LoRa Agritech</a></li>
+            <li><a href="cross-curricular.html">Cross-Curricular</a></li>
+            <li><a href="specialist-projects.html">Specialist</a></li>
+            <li><a href="teaching-approach.html">Approach</a></li>
+            <li><a href="flowcharts.html" target="_blank">FlowCode</a></li>
+            <li><a href="arduinoIDE.html" target="_blank">ArduinoFlow</a></li>
+            <li><a href="project-card.html" class="active">My Project Cards</a></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="hero" style="padding:40px 20px">
+    <div class="container">
+        <h1>My Project Cards</h1>
+        <p>Record your work on each project. Your cards build into a digital portfolio you can share, print, or export.</p>
+    </div>
+</header>
+
+<!-- Create Card Form -->
+<section>
+    <div class="container">
+        <div class="card-form" id="cardForm">
+            <h2>Create a Project Card</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="studentName">Your Name</label>
+                    <input type="text" id="studentName" placeholder="e.g. Alex Smith">
+                </div>
+                <div class="form-group">
+                    <label for="cardDate">Date</label>
+                    <input type="date" id="cardDate">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="strandSelect">Strand</label>
+                    <select id="strandSelect">
+                        <option value="">-- Select Strand --</option>
+                        <option value="MB Radio Network">MB Radio Network</option>
+                        <option value="MB Vehicle">MB Vehicle</option>
+                        <option value="ESP32 Sensing">ESP32 Sensing</option>
+                        <option value="ESP32 Actuators">ESP32 Actuators</option>
+                        <option value="Solar Power">Solar Power</option>
+                        <option value="LoRa Agritech">LoRa Agritech</option>
+                        <option value="SP: Air Quality &amp; CO2">SP: Air Quality &amp; CO2</option>
+                        <option value="SP: Heart Rate">SP: Heart Rate</option>
+                        <option value="SP: UV Exposure">SP: UV Exposure</option>
+                        <option value="SP: Water Quality">SP: Water Quality</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="projectTitle">Project Title</label>
+                    <input type="text" id="projectTitle" placeholder="e.g. Temperature-Triggered Fan">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="projectGoal">What was the goal of this project?</label>
+                <textarea id="projectGoal" placeholder="Describe what you were trying to build or achieve..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="kitUsed">Kit &amp; components used</label>
+                <textarea id="kitUsed" placeholder="List the hardware, sensors, and tools you used..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="whatIDid">What I did (key steps)</label>
+                <textarea id="whatIDid" rows="5" placeholder="Describe the main steps you followed. What did you build, wire, and code?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="whatILearned">What I learned</label>
+                <textarea id="whatILearned" placeholder="What new skills or knowledge did you gain?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="crossCurricular">Cross-curricular connections</label>
+                <textarea id="crossCurricular" placeholder="How does this project connect to other subjects? (Science, Maths, Geography, DT, English, Art...)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="challenges">Challenges &amp; how I solved them</label>
+                <textarea id="challenges" placeholder="What went wrong? How did you debug or fix it?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="batonNotes">Baton pass notes for the next group</label>
+                <textarea id="batonNotes" placeholder="What does the next group need to know to pick up where you left off?"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="difficultySelect">Difficulty level</label>
+                    <select id="difficultySelect">
+                        <option value="KS3">KS3 - Foundation</option>
+                        <option value="KS4">KS4 - Intermediate</option>
+                        <option value="Stretch">Stretch - Advanced</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rating">How confident do I feel? (1-5)</label>
+                    <select id="rating">
+                        <option value="1">1 - Still learning</option>
+                        <option value="2">2 - Getting there</option>
+                        <option value="3">3 - Comfortable</option>
+                        <option value="4">4 - Confident</option>
+                        <option value="5">5 - Could teach others</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="reflection">Personal reflection</label>
+                <textarea id="reflection" placeholder="What are you most proud of? What would you do differently next time?"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="saveCard()">Save to Portfolio</button>
+                <button class="btn btn-outline" onclick="clearForm()">Clear Form</button>
+                <button class="btn btn-outline" onclick="exportAllCards()">Export All Cards (JSON)</button>
+                <button class="btn btn-outline" onclick="importCards()">Import Cards</button>
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Saved Cards Gallery -->
+<section style="background:#e8edf3">
+    <div class="container saved-cards">
+        <h2>My Portfolio</h2>
+        <p class="section-sub">Your saved project cards. Click "Print Card" to generate a printable version for your portfolio.</p>
+
+        <div id="filterBar" style="margin-bottom:20px;display:none">
+            <label style="font-weight:600;margin-right:10px">Filter by strand:</label>
+            <select id="filterStrand" onchange="renderCards()" style="padding:8px 14px;border:2px solid #e0e0e0;border-radius:8px;font-size:.9rem">
+                <option value="all">All Strands</option>
+                <option value="MB Radio Network">MB Radio Network</option>
+                <option value="MB Vehicle">MB Vehicle</option>
+                <option value="ESP32 Sensing">ESP32 Sensing</option>
+                <option value="ESP32 Actuators">ESP32 Actuators</option>
+                <option value="Solar Power">Solar Power</option>
+                <option value="LoRa Agritech">LoRa Agritech</option>
+            </select>
+        </div>
+
+        <div class="cards-gallery" id="cardsGallery">
+            <p style="color:var(--clr-muted);font-style:italic">No cards saved yet. Create your first project card above.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>Computer Club &mdash; <a href="index.html">Home</a> | <a href="cross-curricular.html">Cross-Curricular Links</a></p>
+</footer>
+
+<script>
+// ===== Local Storage Portfolio System =====
+const STORAGE_KEY = 'computerClubCards';
+
+function getCards() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveCardsToStorage(cards) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+
+function saveCard() {
+    const fields = {
+        studentName: document.getElementById('studentName').value.trim(),
+        date: document.getElementById('cardDate').value,
+        strand: document.getElementById('strandSelect').value,
+        projectTitle: document.getElementById('projectTitle').value.trim(),
+        projectGoal: document.getElementById('projectGoal').value.trim(),
+        kitUsed: document.getElementById('kitUsed').value.trim(),
+        whatIDid: document.getElementById('whatIDid').value.trim(),
+        whatILearned: document.getElementById('whatILearned').value.trim(),
+        crossCurricular: document.getElementById('crossCurricular').value.trim(),
+        challenges: document.getElementById('challenges').value.trim(),
+        batonNotes: document.getElementById('batonNotes').value.trim(),
+        difficulty: document.getElementById('difficultySelect').value,
+        rating: document.getElementById('rating').value,
+        reflection: document.getElementById('reflection').value.trim(),
+        id: Date.now(),
+        createdAt: new Date().toISOString()
+    };
+
+    // Validate required fields
+    if (!fields.studentName || !fields.strand || !fields.projectTitle) {
+        alert('Please fill in at least your name, strand, and project title.');
+        return;
+    }
+
+    const cards = getCards();
+    cards.unshift(fields);
+    saveCardsToStorage(cards);
+    renderCards();
+    clearForm();
+    alert('Project card saved to your portfolio!');
+
+    // Scroll to gallery
+    document.querySelector('.saved-cards').scrollIntoView({ behavior: 'smooth' });
+}
+
+function clearForm() {
+    const inputs = document.querySelectorAll('#cardForm input[type="text"], #cardForm textarea, #cardForm input[type="date"]');
+    inputs.forEach(el => el.value = '');
+    document.getElementById('strandSelect').selectedIndex = 0;
+    document.getElementById('difficultySelect').selectedIndex = 0;
+    document.getElementById('rating').selectedIndex = 2;
+}
+
+function deleteCard(id) {
+    if (!confirm('Delete this project card? This cannot be undone.')) return;
+    const cards = getCards().filter(c => c.id !== id);
+    saveCardsToStorage(cards);
+    renderCards();
+}
+
+function printCard(id) {
+    const card = getCards().find(c => c.id === id);
+    if (!card) return;
+
+    const strandColours = {
+        'MB Radio Network': '#4361ee',
+        'MB Vehicle': '#e63946',
+        'ESP32 Sensing': '#2a9d8f',
+        'ESP32 Actuators': '#f77f00',
+        'Solar Power': '#6a994e',
+        'LoRa Agritech': '#7b2d8e',
+        'SP: Air Quality & CO2': '#457b9d',
+        'SP: Heart Rate': '#e63946',
+        'SP: UV Exposure': '#f4a261',
+        'SP: Water Quality': '#0077b6'
+    };
+    const colour = strandColours[card.strand] || '#00b4d8';
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`<!DOCTYPE html>
+<html><head><title>Project Card - ${card.projectTitle}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;padding:30px;color:#333;max-width:800px;margin:0 auto}
+.card-header{border-top:6px solid ${colour};padding:20px;background:#f8f9fa;margin-bottom:20px;border-radius:0 0 8px 8px}
+.card-header h1{font-size:1.4rem;margin-bottom:4px}
+.meta{color:#666;font-size:.85rem}
+.field{margin-bottom:16px}
+.field h3{font-size:.9rem;color:${colour};margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.field p{font-size:.92rem;line-height:1.5}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.confidence{display:inline-block;padding:4px 12px;border-radius:12px;font-size:.8rem;font-weight:600;background:${colour};color:#fff}
+.footer{margin-top:24px;padding-top:12px;border-top:2px solid #eee;font-size:.8rem;color:#999;text-align:center}
+@media print{body{padding:20px}}
+</style></head><body>
+<div class="card-header">
+    <h1>${card.projectTitle}</h1>
+    <p class="meta">${card.studentName} | ${card.strand} | ${card.date || 'No date'} | <span class="confidence">${card.difficulty}</span></p>
+</div>
+${card.projectGoal ? `<div class="field"><h3>Goal</h3><p>${card.projectGoal}</p></div>` : ''}
+${card.kitUsed ? `<div class="field"><h3>Kit &amp; Components</h3><p>${card.kitUsed}</p></div>` : ''}
+${card.whatIDid ? `<div class="field"><h3>What I Did</h3><p>${card.whatIDid.replace(/\n/g, '<br>')}</p></div>` : ''}
+${card.whatILearned ? `<div class="field"><h3>What I Learned</h3><p>${card.whatILearned}</p></div>` : ''}
+${card.crossCurricular ? `<div class="field"><h3>Cross-Curricular Connections</h3><p>${card.crossCurricular}</p></div>` : ''}
+${card.challenges ? `<div class="field"><h3>Challenges &amp; Solutions</h3><p>${card.challenges}</p></div>` : ''}
+${card.batonNotes ? `<div class="field"><h3>Baton Pass Notes</h3><p>${card.batonNotes}</p></div>` : ''}
+${card.reflection ? `<div class="field"><h3>Personal Reflection</h3><p>${card.reflection}</p></div>` : ''}
+<div class="two-col">
+    <div class="field"><h3>Confidence Level</h3><p>${'&#9733;'.repeat(parseInt(card.rating))}${'&#9734;'.repeat(5-parseInt(card.rating))} (${card.rating}/5)</p></div>
+</div>
+<div class="footer">Computer Club &mdash; Hands-On Physical Computing &mdash; Digital Project Card</div>
+</body></html>`);
+    printWindow.document.close();
+    setTimeout(() => printWindow.print(), 300);
+}
+
+function exportAllCards() {
+    const cards = getCards();
+    if (cards.length === 0) {
+        alert('No cards to export.');
+        return;
+    }
+    const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'computer-club-portfolio.json';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function importCards() {
+    document.getElementById('importFile').click();
+}
+
+function handleImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+            const existing = getCards();
+            const existingIds = new Set(existing.map(c => c.id));
+            const newCards = imported.filter(c => !existingIds.has(c.id));
+            const merged = [...newCards, ...existing];
+            saveCardsToStorage(merged);
+            renderCards();
+            alert(`Imported ${newCards.length} new card(s). ${imported.length - newCards.length} duplicate(s) skipped.`);
+        } catch (err) {
+            alert('Could not import: invalid file format.');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+function renderCards() {
+    const gallery = document.getElementById('cardsGallery');
+    const filterBar = document.getElementById('filterBar');
+    const filterValue = document.getElementById('filterStrand').value;
+    let cards = getCards();
+
+    if (cards.length === 0) {
+        gallery.innerHTML = '<p style="color:var(--clr-muted);font-style:italic">No cards saved yet. Create your first project card above.</p>';
+        filterBar.style.display = 'none';
+        return;
+    }
+
+    filterBar.style.display = 'block';
+
+    if (filterValue !== 'all') {
+        cards = cards.filter(c => c.strand === filterValue);
+    }
+
+    const strandColours = {
+        'MB Radio Network': 'var(--strand-radio)',
+        'MB Vehicle': 'var(--strand-vehicle)',
+        'ESP32 Sensing': 'var(--strand-sensing)',
+        'ESP32 Actuators': 'var(--strand-actuator)',
+        'Solar Power': 'var(--strand-solar)',
+        'LoRa Agritech': 'var(--strand-lora)',
+        'SP: Air Quality & CO2': '#457b9d',
+        'SP: Heart Rate': '#e63946',
+        'SP: UV Exposure': '#f4a261',
+        'SP: Water Quality': '#0077b6'
+    };
+
+    if (cards.length === 0) {
+        gallery.innerHTML = '<p style="color:var(--clr-muted);font-style:italic">No cards match this filter.</p>';
+        return;
+    }
+
+    gallery.innerHTML = cards.map(card => {
+        const colour = strandColours[card.strand] || 'var(--clr-accent)';
+        return `
+        <div class="portfolio-card" style="border-top-color:${colour}">
+            <h3>${card.projectTitle}</h3>
+            <p class="meta">${card.studentName} &bull; ${card.strand} &bull; ${card.date || 'No date'} &bull; ${card.difficulty}</p>
+            ${card.projectGoal ? `<div class="field"><strong>Goal</strong><p>${card.projectGoal}</p></div>` : ''}
+            ${card.whatILearned ? `<div class="field"><strong>Learned</strong><p>${card.whatILearned}</p></div>` : ''}
+            ${card.challenges ? `<div class="field"><strong>Challenges</strong><p>${card.challenges}</p></div>` : ''}
+            <div class="field"><strong>Confidence</strong><p>${'&#9733;'.repeat(parseInt(card.rating))}${'&#9734;'.repeat(5-parseInt(card.rating))}</p></div>
+            <div class="card-actions">
+                <button class="btn-print" onclick="printCard(${card.id})">Print Card</button>
+                <button class="btn-delete" onclick="deleteCard(${card.id})">Delete</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// Initialise
+document.addEventListener('DOMContentLoaded', function() {
+    // Set today's date as default
+    document.getElementById('cardDate').valueAsDate = new Date();
+    renderCards();
+});
+</script>
+
+</body>
+</html>
